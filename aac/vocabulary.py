@@ -1,4 +1,3 @@
-
 """Shared vocabulary loaded from the unified symbol CSV."""
 
 import csv
@@ -66,8 +65,15 @@ def _load_vocabulary():
                     id=symbol_id,
                     label=label,
                     icon=record["icon"],
+
+                    # Legacy compatibility with prediction.py
+                    # and sentences.py.
+                    category=semantic_category,
+
+                    # New intent and semantic categories.
                     categories=categories,
                     semantic_category=semantic_category,
+
                     tags=_split_tags(record["tags"]),
                     searchText=record["tags_ko"],
                     image=record["image"].strip() or None,

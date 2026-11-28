@@ -1856,3 +1856,6 @@ mulberry:yule_log,yule_log,크리스마스 통나무 케이크,,크리스마스 
 mulberry:zebra,zebra,얼룩말,,얼룩말,/symbols/zebra.svg,animal,other,,mulberry,keep,
 mulberry:zebra_crossing,zebra_crossing,횡단보도,,횡단보도,/symbols/zebra_crossing.svg,outdoor,go_out,,mulberry,keep,
 mulberry:zip,zip,지퍼,,지퍼,/symbols/zip.svg,general_other,other,,mulberry,keep,
+go_home,go_home,집에 가고 싶어요,🏠,집에 가고 싶어요,,action,go_home,go|home,original,keep,
+go_out,go_out,밖에 나가고 싶어요,🌳,밖에 나가고 싶어요,,action,go_out,go|outside,original,keep,
+like,like,좋아요,👍,좋아요,,social,like,,original,keep,
