@@ -121,6 +121,13 @@ class AuthService:
         return {"authenticated": bool(user_id), "user": self.store.user(user_id) if user_id else None,
                 "google_available": self.google_available}
 
+    def require_account(self, session_token):
+        """(user, profile_id) for a signed-in session; pages such as my page are not open to anonymous profiles."""
+        user_id = self.store.session_user_id(session_token)
+        if not user_id:
+            raise ProfileNotFound("로그인이 필요해요. 로그인하면 내 기록과 통계를 볼 수 있어요.")
+        return self.store.user(user_id), self.store.profile_for_user(user_id)["id"]
+
     def resolve_profile_id(self, session_token, header_profile_id):
         """A session wins; a bare profile ID only reaches profiles that are not linked to an account."""
         user_id = self.store.session_user_id(session_token)
