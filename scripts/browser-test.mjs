@@ -37,11 +37,11 @@ await withBrowser(async ({send, evaluate, until, errors, navigate}) => {
   await click("#aac-eval-result button");
   assert.equal(await evaluate('document.getElementById("aac-eval-result")'), null);
   await click("#new-message");
-  await click("#history-open");
-  await until('document.querySelectorAll(".history-item").length === 1');
-  assert.match(await evaluate('document.querySelector(".history-item").textContent'), /작성 .*초 · 본 그림 [1-9]\d*개/);
-  assert.match(await evaluate('document.querySelector("#stats").textContent'), /평균 본 그림/);
-  await click('[data-close="history-dialog"]');
+  // The confirmed message is stored with its measurements (history lives on my page now).
+  const stored = await evaluate(`fetch("/api/history", {headers: {"X-Profile-ID": localStorage.getItem("aac.profile")}}).then((r) => r.json())`);
+  assert.equal(stored.messages.length, 1);
+  assert.ok(stored.messages[0].cards_seen > 0 && stored.messages[0].elapsed_ms > 0);
+  assert.ok(stored.stats.some((row) => row.average_cards_seen > 0));
   await click("#all-open");
   assert.equal(await evaluate('document.querySelectorAll("#all-symbols button").length'), 48);
   await click("#all-next");
@@ -61,18 +61,13 @@ await withBrowser(async ({send, evaluate, until, errors, navigate}) => {
   await until('document.querySelector("#symbols").getAttribute("aria-busy") === "false"');
   assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true);
   await screenshot("mobile");
-  await click("#history-open");
-  await until('document.querySelector("#stats table") !== null');
-  await click("#history-dialog summary");
-  assert.equal(await evaluate('document.querySelector("#history-dialog").scrollWidth <= document.querySelector("#history-dialog").clientWidth'), true);
-  await screenshot("mobile-history");
-  await click('[data-close="history-dialog"]');
   await click("#settings-open");
   assert.equal(await evaluate('document.querySelector("#cloud-enabled").disabled'), true);
   await click("#delete-history"); await click("#delete-confirm-yes");
   await until('document.querySelector("#settings-status").textContent.includes("기록을 지웠어요")');
-  await click('[data-close="settings-dialog"]'); await click("#history-open");
-  await until('document.querySelector("#history-list").textContent.includes("아직 저장한")');
+  await click('[data-close="settings-dialog"]');
+  const cleared = await evaluate(`fetch("/api/history", {headers: {"X-Profile-ID": localStorage.getItem("aac.profile")}}).then((r) => r.json())`);
+  assert.equal(cleared.messages.length, 0);
   assert.deepEqual(errors, []);
   console.log("PASS: browser communication, persistence and metrics, full vocabulary paging, undo, static mode, mobile layout, consent, deletion. Screenshots: artifacts/*.png");
 });

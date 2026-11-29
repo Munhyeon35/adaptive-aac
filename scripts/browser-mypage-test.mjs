@@ -31,10 +31,11 @@ await withBrowser(async ({send, evaluate, until, errors, navigate}) => {
 
   // Signed out, the my-page button opens the login dialog instead.
   await until('!document.querySelector("#account-open").hidden');
-  assert.equal(await text("#account-open"), "마이페이지");
+  // Signed out, the header button says what it does: log in.
+  assert.equal(await text("#account-open"), "로그인");
   await click("#account-open");
   assert.equal(await evaluate('document.querySelector("#account-dialog").open'), true);
-  assert.match(await text("#account-title"), /마이페이지/);
+  assert.match(await text("#account-dialog"), /마이페이지/);
   assert.equal(await evaluate('document.querySelector("#mypage-view").hidden'), true);
   await click('[data-close="account-dialog"]');
 
@@ -51,18 +52,21 @@ await withBrowser(async ({send, evaluate, until, errors, navigate}) => {
   await until('document.querySelectorAll("#mp-summary .mp-tile").length === 4 && document.querySelectorAll("#mp-history .history-item").length === 2');
   assert.equal(await text("#mypage-title"), "브라우저님의 기록");
   assert.match(await text("#mp-summary"), /전한 이야기2개/);
+  assert.equal(await evaluate('document.querySelector("#account-open").getAttribute("aria-current")'), "page");
   // Both symbols were chosen twice; ties fall back to a stable ID order.
-  assert.match(await text("#mp-ranking li:nth-child(1)"), /빵2회/);
-  assert.match(await text("#mp-ranking li:nth-child(2)"), /먹고 싶어요2회/);
+  assert.match(await text("#mp-ranking li:nth-child(1)"), /빵.*2회/);
+  assert.match(await text("#mp-ranking li:nth-child(2)"), /먹고 싶어요.*2회/);
   assert.ok(await evaluate(`Boolean(document.querySelector('#mp-ranking img[src="/symbols/bread.svg"]'))`));
   assert.equal(await evaluate('document.querySelectorAll("#mp-activity .mp-bar-col").length'), 7);
   assert.match(await text("#mp-pairs"), /먹고 싶어요→빵2회/);
-  assert.match(await text("#mp-personal"), /먹고 싶어요/);
+  assert.equal(await evaluate('document.querySelector("#mp-personal")'), null);
+  assert.equal(await evaluate('document.querySelector("#history-open")'), null);
   assert.equal(await evaluate('document.querySelector("#mp-activity table caption").textContent'), "최근 7일 사용 횟수");
   await screenshot("mypage");
 
   await click('[data-period="year"]');
-  await until('document.querySelectorAll("#mp-activity .mp-bar-col").length === 12');
+  // Months start at the first use, so a new account sees one bar, not twelve.
+  await until('document.querySelectorAll("#mp-activity .mp-bar-col").length === 1');
   assert.equal(await evaluate('document.querySelector("[data-period=year]").getAttribute("aria-pressed")'), "true");
 
   // Delete one message after confirming; the numbers follow.
@@ -82,7 +86,7 @@ await withBrowser(async ({send, evaluate, until, errors, navigate}) => {
   await click("#account-open");
   await until('!document.querySelector("#mypage-view").hidden');
   await click("#logout");
-  await until('!document.querySelector("#home-view").hidden && document.querySelector("#account-open").getAttribute("aria-label") === "마이페이지 (로그인 필요)"');
+  await until('!document.querySelector("#home-view").hidden && document.querySelector("#account-open").textContent === "로그인"');
   assert.match(await text("#account-notice"), /로그아웃/);
   assert.deepEqual(errors, []);
   console.log("PASS: my page sign-in gate, statistics, period switch, single delete, mobile layout, back, logout. Screenshots: artifacts/mypage*.png");

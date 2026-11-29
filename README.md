@@ -158,7 +158,7 @@ CHROMIUM_PATH=/absolute/path/to/chromium node scripts/browser-mypage-test.mjs
 PYTHON=.venv/bin/python CHROMIUM_PATH=/absolute/path/to/chromium make evaluate-agent
 ```
 
-앱에서는 `지난 이야기`와 JSON 내보내기에서 확정한 메시지의 카드 노출 수와 작성 시간을 확인할 수 있습니다. 합성 사용자 설정, 채점 기준, 로컬 Qwen 평가 실행법은 [평가·학습 안내](docs/evaluation.md)를 확인하세요.
+확정한 메시지의 카드 노출 수와 작성 시간은 JSON 내보내기(마이페이지 또는 설정)와 `/api/history`에서 확인할 수 있습니다. 합성 사용자 설정, 채점 기준, 로컬 Qwen 평가 실행법은 [평가·학습 안내](docs/evaluation.md)를 확인하세요.
 
 ## 학습 데이터와 파인튜닝
 
