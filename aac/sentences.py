@@ -1,5 +1,7 @@
 """Conservative Korean realization: all selected concepts must remain visible."""
 
+import re
+
 from .vocabulary import BY_ID
 
 
@@ -95,6 +97,10 @@ LABEL_FORMS = {
     "웃음": [("웃",)], "걱정": [("걱정",)], "두려움": [("두려", "무서")],
 }
 SENTENCE_EXTRA_CHARS = set(" .,!?~")
+SENTENCE_PUNCTUATION = ".,!?~"
+# A sentence cannot open with a bare particle ("랑 놀고 싶어요"): the noun it attached to is missing.
+LEADING_PARTICLES = {"랑", "이랑", "을", "를", "은", "는", "가", "에", "에서", "에게", "한테", "도", "와", "과",
+                     "하고", "로", "으로", "의", "만", "께"}
 
 
 def _label_stems(label):
@@ -121,6 +127,13 @@ def _grounded(symbol_id, text):
     return all(stem in compact for stem in _label_stems(label))
 
 
+def _repeats(text):
+    """True when one clause is, word for word, the ending of another (or the same clause twice)."""
+    clauses = [c.split() for c in re.split(r"[.!?~,]+", text) if c.strip()]
+    return any(len(a) <= len(b) and b[len(b) - len(a):] == a
+               for n, a in enumerate(clauses) for m, b in enumerate(clauses) if n != m)
+
+
 def validate_sentence(text, selected):
     """Return the cleaned model sentence, or raise ValueError when it is not grounded in `selected`."""
     if not isinstance(text, str):
@@ -134,6 +147,13 @@ def validate_sentence(text, selected):
         raise ValueError("Sentence uses unexpected characters")
     if not all(_grounded(i, text) for i in selected):
         raise ValueError("Sentence drops a selected symbol")
+    label_words = {w for i in selected for w in BY_ID[i]["label"].split()}
+    if text.split()[0].strip(SENTENCE_PUNCTUATION) in LEADING_PARTICLES - label_words:
+        raise ValueError("Sentence starts with a dangling particle")
+    # "마시고 싶어요. 물을 마시고 싶어요." says one thing twice. Picking both "go" and "go_home" makes
+    # the rule draft repeat too, so only a repeat the draft avoids is rejected.
+    if _repeats(text) and not _repeats(sentence_options(selected)[0]):
+        raise ValueError("Sentence repeats a clause")
     if not NEGATION_IDS & set(selected):
         # Labels such as "연못" or "닿지 않는 컵" contain markers themselves; look only outside them.
         rest = text

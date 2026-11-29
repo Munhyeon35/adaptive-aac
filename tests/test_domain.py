@@ -202,7 +202,9 @@ class SentenceTests(unittest.TestCase):
                  (["want", "water", "not"], "물은 원하지 않아요."),
                  (["play", "mulberry:ball"], "공을 가지고 놀고 싶어요."),
                  (["mulberry:swim_,_to", "want"], "수영하고 싶어요. 수영복 주세요."),
-                 (["mulberry:dry_face_,_to", "help"], "얼굴 닦는 것 좀 도와주세요.")]
+                 (["mulberry:dry_face_,_to", "help"], "얼굴 닦는 것 좀 도와주세요."),
+                 (["hot", "hurt"], "아파요. 더워요."),
+                 (["go_out", "play"], "밖에 나가고 싶어요. 놀고 싶어요.")]
         for selected, text in cases:
             with self.subTest(selected=selected):
                 self.assertEqual(validate_sentence(" " + text + " ", selected), text)
@@ -222,6 +224,9 @@ class SentenceTests(unittest.TestCase):
                  (["rest", "bed"], "침대가 있어요."),                             # drops resting
                  (["play", "mulberry:ball"],
                   "이분은 오늘 날씨가 좋을 것 같아 놔두고, 공원에서 즐기고 싶어 합니다."),  # invents, too long
+                 (["play"], "랑 놀고 싶어요."),                                  # dangling particle
+                 (["thirsty", "drink", "water"],
+                  "목말라요. 마시고 싶어요. 물을 마시고 싶어요."),                 # repeats a clause
                  (["eat"], None), (["eat"], "")]
         for selected, text in cases:
             with self.subTest(text=text):
