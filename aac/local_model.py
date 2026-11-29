@@ -40,6 +40,35 @@ def local_messages(selected, history, candidates, context, limit=6):
             {"role": "user", "content": json.dumps(payload, ensure_ascii=False, separators=(",", ":"))}]
 
 
+# Sentence task. Training examples must use `sentence_messages` byte for byte, with the
+# assistant turn {"sentence": "..."} as the target, so serving and training share one prompt.
+SENTENCE_INSTRUCTIONS = (
+    'Write one short Korean sentence for an AAC user from their selected symbols. Return only JSON: '
+    '{"sentence":"..."}. Speak as the user, politely (해요체). Keep the selection order where natural. '
+    "Use every selected meaning, keep negation exactly, and add no new facts, people, places, or reasons. "
+    "The user edits and confirms the sentence.")
+SENTENCE_TOKEN_BUDGET = 64
+
+
+def sentence_messages(selected, context="any"):
+    payload = {"selected": [BY_ID[i]["label"] for i in selected], "context": context}
+    return [{"role": "system", "content": SENTENCE_INSTRUCTIONS},
+            {"role": "user", "content": json.dumps(payload, ensure_ascii=False, separators=(",", ":"))}]
+
+
+def parse_sentence(text):
+    if not isinstance(text, str) or len(text) > 1000:
+        raise ValueError("Invalid local model output")
+    text = text.strip()
+    if text.startswith("```json\n") and text.endswith("```"):
+        text = text[8:-3].strip()
+    result = json.loads(text)
+    sentence = result.get("sentence") if isinstance(result, dict) else None
+    if not isinstance(sentence, str):
+        raise ValueError("Local model returned no sentence")
+    return sentence
+
+
 def parse_ids(text, candidates, limit=6):
     if not isinstance(text, str) or len(text) > 4000:
         raise ValueError("Invalid local model output")
@@ -67,7 +96,10 @@ class LocalModelProvider:
     source = "local_llm"
 
     def __init__(self, model_path, adapter_path=None, timeout=None, backend="mlx", device="auto", quantization="none",
-                 load_timeout=None):
+                 load_timeout=None, sentence=False):
+        # Only a model trained on the sentence task writes sentences; a prediction-only adapter
+        # leaves them to the rules (see `sentence_enabled`).
+        self.supports_sentence = bool(sentence)
         if backend not in {"mlx", "transformers"}:
             raise ValueError("Unknown local inference backend")
         if device not in {"auto", "cpu", "cuda"} or quantization not in {"none", "4bit"}:
@@ -208,13 +240,23 @@ class LocalModelProvider:
         text = self._generate(local_messages(selected, history, candidates, context, limit), output_token_budget(limit))
         return parse_ids(text, candidates, limit)
 
-    # Training targets next-symbol prediction; deterministic realization preserves meaning.
-    def sentence(self, selected, options):
-        return options[0]
+    def sentence(self, selected, options, context="any"):
+        # `options` (rule-based sentences) are not shown to the model; the caller validates the
+        # returned text against `selected` and falls back to options[0].
+        return parse_sentence(self._generate(sentence_messages(selected, context), SENTENCE_TOKEN_BUDGET))
 
 
 class LocalMLXProvider(LocalModelProvider):
     """Backward-compatible name for existing MLX callers."""
+
+
+def sentence_enabled(config):
+    """The manifest lists the tasks its adapter was trained on; manifests without the key (all
+    existing ones) are prediction-only. AAC_LOCAL_SENTENCE=1 forces it on for experiments."""
+    if os.environ.get("AAC_LOCAL_SENTENCE") in {"0", "1"}:
+        return os.environ["AAC_LOCAL_SENTENCE"] == "1"
+    tasks = config.get("tasks", ["recommend"])
+    return isinstance(tasks, list) and "sentence" in tasks
 
 
 def configured_local_provider():
@@ -227,6 +269,7 @@ def configured_local_provider():
             return None
         config = json.loads(manifest.read_text(encoding="utf-8"))
         return LocalModelProvider(config["model_path"], config.get("adapter_path"), backend=active_backend(),
+                                  sentence=sentence_enabled(config),
                                   device=os.environ.get("AAC_LOCAL_DEVICE", "auto"),
                                   quantization=config.get("quantization", "none"))
     path = Path(mode)
@@ -235,4 +278,5 @@ def configured_local_provider():
     adapter = os.environ.get("AAC_LOCAL_ADAPTER")
     if adapter and not Path(adapter).is_absolute():
         adapter = str(ROOT / adapter)
-    return LocalModelProvider(path, adapter, backend=active_backend(), device=os.environ.get("AAC_LOCAL_DEVICE", "auto"))
+    return LocalModelProvider(path, adapter, backend=active_backend(), device=os.environ.get("AAC_LOCAL_DEVICE", "auto"),
+                              sentence=sentence_enabled({}))

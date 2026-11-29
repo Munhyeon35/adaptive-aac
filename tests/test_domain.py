@@ -6,7 +6,7 @@ import unittest
 
 from aac.llm import OpenAIProvider
 from aac.prediction import model_candidates, recommend, score_symbols, usage_profile
-from aac.sentences import generate_sentence, sentence_options
+from aac.sentences import generate_sentence, sentence_options, validate_sentence
 from aac.storage import Store
 from aac.vocabulary import BY_ID, CATEGORY_IDS, VOCABULARY, validate_ids
 from scripts.evaluate import evaluate
@@ -195,6 +195,77 @@ class SentenceTests(unittest.TestCase):
         self.assertEqual(result["source"], "fallback")
         self.assertEqual(result["sentence"], "빵을 먹고 싶어요.")
 
+    def test_grounded_model_sentences_are_accepted(self):
+        cases = [(["eat", "bread"], "빵을 먹고 싶어요."),
+                 (["mulberry:parents", "help"], "부모님, 도와주세요."),
+                 (["go_home", "tired"], "피곤해서 집에 가고 싶어요."),
+                 (["want", "water", "not"], "물은 원하지 않아요."),
+                 (["play", "mulberry:ball"], "공을 가지고 놀고 싶어요."),
+                 (["mulberry:swim_,_to", "want"], "수영하고 싶어요. 수영복 주세요."),
+                 (["mulberry:dry_face_,_to", "help"], "얼굴 닦는 것 좀 도와주세요.")]
+        for selected, text in cases:
+            with self.subTest(selected=selected):
+                self.assertEqual(validate_sentence(" " + text + " ", selected), text)
+                result = generate_sentence(selected, FakeProvider(text))
+                self.assertEqual((result["sentence"], result["source"]), (text, "llm"))
+                self.assertEqual(result["alternatives"][0], text)
+
+    def test_ungrounded_model_sentences_are_rejected(self):
+        cases = [(["eat", "rice"], "해요, 오늘은 먹고 싶어!"),                 # drops 밥
+                 (["eat", "rice"], "저는 밥을 먹고 싶哦."),                     # foreign character
+                 (["eat", "bread"], "빵을 먹고 싶지 않아요."),                  # adds negation
+                 (["want", "water", "not"], "물을 주세요."),                    # drops negation
+                 (["go_home", "tired"], "피곤해요. 집이 좋아요."),               # drops going
+                 (["mulberry:parents", "help"], "부모님, 도와드릴게요."),        # asks -> offers help
+                 (["want", "water", "not"], "물을 주세요, 아니면요?"),            # "아니면" is not a refusal
+                 (["play", "mulberry:ball"], "공이 있어요."),                     # drops playing
+                 (["rest", "bed"], "침대가 있어요."),                             # drops resting
+                 (["play", "mulberry:ball"],
+                  "이분은 오늘 날씨가 좋을 것 같아 놔두고, 공원에서 즐기고 싶어 합니다."),  # invents, too long
+                 (["eat"], None), (["eat"], "")]
+        for selected, text in cases:
+            with self.subTest(text=text):
+                with self.assertRaises(ValueError):
+                    validate_sentence(text, selected)
+                result = generate_sentence(selected, FakeProvider(text))
+                self.assertEqual(result["source"], "fallback")
+                self.assertEqual(result["sentence"], sentence_options(selected)[0])
+
+    def test_rule_sentences_always_pass_validation(self):
+        # The validator must not be stricter than the fallback it protects: labels such as
+        # "연못" or "닿지 않는 컵" contain negation markers, and long labels need room.
+        import random
+        rng = random.Random(7)
+        ids = [s["id"] for s in VOCABULARY]
+        core = [i for i in ids if not i.startswith("mulberry:")]
+        for n in range(2000):
+            selected = rng.sample(core if n % 2 else ids, rng.randint(1, 4))
+            with self.subTest(selected=selected):
+                validate_sentence(sentence_options(selected)[0], selected)
+        validate_sentence("연못에 가고 싶어요.", ["mulberry:pond", "go"])
+        with self.assertRaises(ValueError):
+            validate_sentence("연못에 못 가요.", ["mulberry:pond", "go"])
+
+    def test_providers_are_tried_in_order_then_rules(self):
+        class Named(FakeProvider):
+            def __init__(self, source, result=None, error=None, supports_sentence=True):
+                super().__init__(result, error)
+                self.source, self.supports_sentence, self.calls = source, supports_sentence, 0
+
+            def sentence(self, *args):
+                self.calls += 1
+                if self.error:
+                    raise self.error
+                return self.result
+        cloud = Named("llm", error=TimeoutError())
+        local = Named("local_llm", "빵을 먹고 싶어요.")
+        self.assertEqual(generate_sentence(["eat", "bread"], [cloud, local])["source"], "local_llm")
+        broken = Named("local_llm", "피자 주세요.")
+        self.assertEqual(generate_sentence(["eat", "bread"], [None, broken])["source"], "fallback")
+        untrained = Named("local_llm", "빵을 먹고 싶어요.", supports_sentence=False)
+        result = generate_sentence(["eat", "bread"], [None, untrained])
+        self.assertEqual((result["source"], untrained.calls), ("local", 0))
+
 
 class ProviderTests(unittest.TestCase):
     def test_request_contract_and_output_parsing(self):
@@ -213,6 +284,23 @@ class ProviderTests(unittest.TestCase):
         self.assertEqual(timeout, 8)
         schema = request["text"]["format"]["schema"]
         self.assertEqual(schema["properties"]["ids"]["items"]["enum"], ["bread", "rice"])
+
+    def test_sentence_request_sends_only_labels_context_and_draft(self):
+        observed = []
+
+        def transport(request, timeout):
+            observed.append(json.loads(request.data))
+            from io import BytesIO
+            return BytesIO(json.dumps({"status": "completed", "output": [{"type": "message", "content": [
+                {"type": "output_text", "text": '{"sentence":"빵 먹고 싶어요."}'}]}]}).encode())
+
+        provider = OpenAIProvider("test-key", "test-model", transport)
+        result = generate_sentence(["eat", "bread"], provider, "meal")
+        self.assertEqual((result["sentence"], result["source"]), ("빵 먹고 싶어요.", "llm"))
+        payload = json.loads(observed[0]["input"])
+        self.assertEqual(payload, {"selected": ["먹고 싶어요", "빵"], "context": "meal",
+                                   "rule_based_draft": "빵을 먹고 싶어요."})
+        self.assertFalse(observed[0]["store"])
 
     def test_refusal_or_incomplete_response_falls_back(self):
         from io import BytesIO

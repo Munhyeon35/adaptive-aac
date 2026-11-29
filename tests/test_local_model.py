@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from aac.local_model import (LOCAL_INSTRUCTIONS, LocalMLXProvider, configured_local_provider, local_messages,
-                              output_token_budget, parse_ids)
+                              output_token_budget, parse_ids, parse_sentence, sentence_enabled, sentence_messages)
 from aac.prediction import recommend
 from aac.sentences import generate_sentence
 from aac.service import AacService
@@ -58,6 +58,31 @@ class LocalModelTests(unittest.TestCase):
             sentence = generate_sentence(["eat", "bread", "not"], self.provider)
         self.assertEqual(sentence["sentence"], "빵을 먹고 싶지 않아요.")
         self.assertEqual(sentence["source"], "local")
+
+    def test_sentence_trained_model_writes_validated_sentences(self):
+        provider = LocalMLXProvider(self.path, sentence=True)
+        self.addCleanup(provider.close)
+        with patch.object(provider, "_generate", return_value='{"sentence":"빵을 먹고 싶지 않아요."}') as generate:
+            result = generate_sentence(["eat", "bread", "not"], provider, "meal")
+        self.assertEqual((result["sentence"], result["source"]), ("빵을 먹고 싶지 않아요.", "local_llm"))
+        messages = generate.call_args.args[0]
+        self.assertEqual(messages, sentence_messages(["eat", "bread", "not"], "meal"))
+        self.assertEqual(json.loads(messages[1]["content"])["selected"], ["먹고 싶어요", "빵", "싫어요 / 안 할래요"])
+        for response in ('{"sentence":"피자 주세요."}', '{"ids":["bread"]}', "not json", '{"sentence":3}'):
+            with self.subTest(response=response), patch.object(provider, "_generate", return_value=response):
+                self.assertEqual(generate_sentence(["eat", "bread"], provider)["source"], "fallback")
+        self.assertEqual(parse_sentence('```json\n{"sentence":"네."}\n```'), "네.")
+
+    def test_manifest_tasks_enable_local_sentences(self):
+        with patch.dict("os.environ", {"AAC_LOCAL_SENTENCE": ""}):
+            self.assertFalse(sentence_enabled({}))  # Existing manifests are prediction-only.
+            self.assertFalse(sentence_enabled({"tasks": ["recommend"]}))
+            self.assertFalse(sentence_enabled({"tasks": "sentence"}))
+            self.assertTrue(sentence_enabled({"tasks": ["recommend", "sentence"]}))
+        with patch.dict("os.environ", {"AAC_LOCAL_SENTENCE": "1"}):
+            self.assertTrue(sentence_enabled({}))
+        with patch.dict("os.environ", {"AAC_LOCAL_SENTENCE": "0"}):
+            self.assertFalse(sentence_enabled({"tasks": ["sentence"]}))
 
     def test_worker_timeout_kills_process_and_falls_back(self):
         class Process:

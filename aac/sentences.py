@@ -60,16 +60,94 @@ def sentence_options(selected):
     return [sentence, "저는 " + sentence] if len(phrases) == 1 and consumed_modifiers else [sentence]
 
 
-def generate_sentence(selected, provider=None):
+# Model-written sentences are proposals. They are accepted only when every selected meaning
+# stays visible, negation is neither dropped nor added, and nothing much longer than the
+# selection was invented; otherwise the rule-based sentence above is used.
+
+NEGATION_IDS = {"not", "no", "stop"}
+# Any of these in an unnegated selection means the model added a negation (conservative: "아니면" counts).
+NEGATION_MARKERS = ("않", "안 ", "안해", "안할", "안 할", "싫", "못", "말아", "말고", "아니", "그만")
+# Proof that "not" was kept. Narrower: "아니면요?" must not pass for "I don't want it".
+NEGATION_FORMS = ("않", "안 ", "안해", "안할", "안 할", "싫", "못", "말아", "말고", "그만")
+
+# Predicates conjugate, so a fixed label ("먹고 싶어요") cannot be matched literally. Each
+# symbol lists groups of forms: one form from every group must appear. Nouns and Mulberry
+# labels use the generic word rule in `_label_stems`.
+GO_FORMS = ("가고", "가요", "갈", "가자", "가서", "가기", "가야", "가는", "가려")
+CORE_FORMS = {
+    "eat": [("먹",)], "drink": [("마시", "마실", "마셔")], "go": [GO_FORMS],
+    "want": [("주세요", "줘", "주실", "주시", "원해", "원하", "갖고 싶", "필요")],
+    "help": [("도와주", "도와 주", "도움")],  # "도와드릴게요" offers help instead of asking.
+    "rest": [("쉬",)], "play": [("놀",)],
+    "go_home": [("집",), GO_FORMS], "go_out": [("밖", "나가", "나갈")],
+    "hungry": [("배고프", "배고파", "배가 고")], "thirsty": [("목마르", "목말라", "목이 마")],
+    "hurt": [("아파", "아프", "아픈", "아퍼")], "tired": [("피곤",)],
+    "happy": [("기뻐", "기쁘", "기쁜", "기뻤")], "sad": [("슬퍼", "슬프", "슬픈")],
+    "hot": [("더워", "덥")], "cold": [("추워", "춥")],
+    "yes": [("네", "예", "응")], "no": [("아니요", "아니에요", "아뇨")], "not": [NEGATION_FORMS], "more": [("더",)],
+    "thanks": [("고마", "감사")], "stop": [("그만",)], "like": [("좋아", "좋")],
+}
+SENTENCE_EXTRA_CHARS = set(" .,!?~")
+
+
+def _label_stems(label):
+    """Every word of a label must appear: "얼굴 닦기" needs 얼굴 and 닦, "두려움" needs 두려."""
+    stems = []
+    for word in label.split():
+        for suffix in ("하기", "기"):
+            if word.endswith(suffix) and len(word) > len(suffix):
+                word = word[:-len(suffix)]
+                break
+        stems.append(word[:2] if len(word) > 2 else word)
+    return stems
+
+
+def _grounded(symbol_id, text):
+    compact = text.replace(" ", "")
+    groups = CORE_FORMS.get(symbol_id)
+    if groups:
+        return all(any(form in text or form.replace(" ", "") in compact for form in group) for group in groups)
+    return all(stem in compact for stem in _label_stems(BY_ID[symbol_id]["label"]))
+
+
+def validate_sentence(text, selected):
+    """Return the cleaned model sentence, or raise ValueError when it is not grounded in `selected`."""
+    if not isinstance(text, str):
+        raise ValueError("Sentence is not text")
+    text = " ".join(text.split())
+    # Room for particles and an ending per symbol, not for invented clauses.
+    if not 1 <= len(text) <= min(160, 12 + sum(len(BY_ID[i]["label"]) + 6 for i in selected)):
+        raise ValueError("Sentence length out of range")
+    allowed = SENTENCE_EXTRA_CHARS | {c for i in selected for c in BY_ID[i]["label"]}
+    if any(not ("가" <= c <= "힣" or c.isdigit() or c in allowed) for c in text):
+        raise ValueError("Sentence uses unexpected characters")
+    if not all(_grounded(i, text) for i in selected):
+        raise ValueError("Sentence drops a selected symbol")
+    if not NEGATION_IDS & set(selected):
+        # Labels such as "연못" or "닿지 않는 컵" contain markers themselves; look only outside them.
+        rest = text
+        for label in sorted((BY_ID[i]["label"] for i in selected), key=len, reverse=True):
+            for word in sorted(label.split(), key=len, reverse=True):
+                rest = rest.replace(word, " ")
+        if any(marker in rest for marker in NEGATION_MARKERS):
+            raise ValueError("Sentence adds a negation")
+    return text
+
+
+def generate_sentence(selected, provider=None, context="any"):
+    """A grounded model sentence when available, otherwise the rule-based one.
+
+    `provider` may be one provider or several tried in order (cloud, then local). The result is
+    only a proposal: the user edits and confirms it before it is spoken or saved.
+    """
     options = sentence_options(selected)
-    source = "local"
-    sentence = options[0]
-    if provider and getattr(provider, "source", "llm") != "local_llm" and len(options) > 1:
+    providers = [p for p in (provider if isinstance(provider, (list, tuple)) else [provider])
+                 if p and getattr(p, "supports_sentence", True)]
+    for candidate in providers:
         try:
-            chosen = provider.sentence(selected, options)
-            if chosen not in options:
-                raise ValueError("Ungrounded sentence")
-            sentence, source = chosen, "llm"
+            sentence = validate_sentence(candidate.sentence(selected, options, context), selected)
         except (ValueError, OSError, TimeoutError, KeyError, TypeError):
-            source = "fallback"
-    return {"sentence": sentence, "alternatives": options, "source": source}
+            continue
+        return {"sentence": sentence, "alternatives": [sentence] + [o for o in options if o != sentence],
+                "source": getattr(candidate, "source", "llm")}
+    return {"sentence": options[0], "alternatives": options, "source": "fallback" if providers else "local"}
