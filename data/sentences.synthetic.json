@@ -81,7 +81,7 @@
     "want"
    ],
    "context": "home",
-   "sentence": "엄마 불러 주세요."
+   "sentence": "엄마가 필요해요."
   },
   {
    "symbols": [
@@ -89,7 +89,7 @@
     "want"
    ],
    "context": "home",
-   "sentence": "아빠 불러 주세요."
+   "sentence": "아빠가 필요해요."
   },
   {
    "symbols": [
@@ -97,7 +97,7 @@
     "want"
    ],
    "context": "school",
-   "sentence": "선생님 불러 주세요."
+   "sentence": "선생님이 필요해요."
   },
   {
    "symbols": [
@@ -105,15 +105,7 @@
     "want"
    ],
    "context": "any",
-   "sentence": "간호사 선생님 불러 주세요."
-  },
-  {
-   "symbols": [
-    "mulberry:mum_parent",
-    "phone"
-   ],
-   "context": "any",
-   "sentence": "엄마한테 휴대폰으로 연락하고 싶어요."
+   "sentence": "간호사 선생님이 필요해요."
   },
   {
    "symbols": [
@@ -121,7 +113,7 @@
     "go_home"
    ],
    "context": "school",
-   "sentence": "엄마랑 집에 가고 싶어요."
+   "sentence": "엄마, 집에 가고 싶어요."
   },
   {
    "symbols": [
@@ -129,15 +121,7 @@
     "go"
    ],
    "context": "any",
-   "sentence": "할머니한테 가고 싶어요."
-  },
-  {
-   "symbols": [
-    "mulberry:family",
-    "go_home"
-   ],
-   "context": "any",
-   "sentence": "가족이랑 집에 가고 싶어요."
+   "sentence": "할머니, 가고 싶어요."
   },
   {
    "symbols": [
@@ -209,7 +193,7 @@
     "toy"
    ],
    "context": "home",
-   "sentence": "장난감 꺼내는 것 좀 도와주세요."
+   "sentence": "장난감 좀 도와주세요."
   },
   {
    "symbols": [
@@ -217,7 +201,7 @@
     "phone"
    ],
    "context": "any",
-   "sentence": "휴대폰 쓰는 것 좀 도와주세요."
+   "sentence": "휴대폰 좀 도와주세요."
   },
   {
    "symbols": [
@@ -233,7 +217,7 @@
     "mulberry:wheelchair"
    ],
    "context": "any",
-   "sentence": "휠체어 타는 것 좀 도와주세요."
+   "sentence": "휠체어 좀 도와주세요."
   },
   {
    "symbols": [
@@ -241,7 +225,7 @@
     "mulberry:door"
    ],
    "context": "home",
-   "sentence": "문 여는 것 좀 도와주세요."
+   "sentence": "문 좀 도와주세요."
   },
   {
    "symbols": [
@@ -249,7 +233,7 @@
     "mulberry:window"
    ],
    "context": "home",
-   "sentence": "창문 여는 것 좀 도와주세요."
+   "sentence": "창문 좀 도와주세요."
   },
   {
    "symbols": [
@@ -257,7 +241,7 @@
     "help"
    ],
    "context": "any",
-   "sentence": "화장실 가는 것 좀 도와주세요."
+   "sentence": "화장실 좀 도와주세요."
   },
   {
    "symbols": [
@@ -468,7 +452,7 @@
     "bathroom"
    ],
    "context": "any",
-   "sentence": "배가 아파요. 화장실에 가고 싶어요."
+   "sentence": "배가 아파요. 화장실이요."
   },
   {
    "symbols": [
@@ -538,7 +522,7 @@
     "mulberry:toothache"
    ],
    "context": "any",
-   "sentence": "치통이 있어요. 이가 아파요."
+   "sentence": "치통이 있어요."
   },
   {
    "symbols": [
@@ -569,7 +553,7 @@
     "hurt"
    ],
    "context": "any",
-   "sentence": "아파요. 약 주세요."
+   "sentence": "아파요. 약이요."
   },
   {
    "symbols": [
@@ -593,7 +577,7 @@
     "want"
    ],
    "context": "any",
-   "sentence": "연고 발라 주세요."
+   "sentence": "연고 주세요."
   },
   {
    "symbols": [
@@ -601,7 +585,7 @@
     "hospital"
    ],
    "context": "any",
-   "sentence": "아파요. 병원에 가고 싶어요."
+   "sentence": "아파요. 병원이요."
   },
   {
    "symbols": [
@@ -617,7 +601,7 @@
     "mulberry:doctor_1a"
    ],
    "context": "any",
-   "sentence": "아파요. 의사 선생님 불러 주세요."
+   "sentence": "의사 선생님, 아파요."
   },
   {
    "symbols": [
@@ -625,7 +609,7 @@
     "hurt"
    ],
    "context": "any",
-   "sentence": "더워요. 몸이 아파요."
+   "sentence": "더워요. 아파요."
   },
   {
    "symbols": [
@@ -633,7 +617,7 @@
     "hurt"
    ],
    "context": "any",
-   "sentence": "추워요. 몸이 아파요."
+   "sentence": "추워요. 아파요."
   },
   {
    "symbols": [
@@ -690,7 +674,7 @@
     "bread"
    ],
    "context": "meal",
-   "sentence": "배고파서 빵을 먹고 싶어요."
+   "sentence": "배고파요. 빵 먹고 싶어요."
   },
   {
    "symbols": [
@@ -698,7 +682,7 @@
     "snack"
    ],
    "context": "any",
-   "sentence": "배고파요. 과자 주세요."
+   "sentence": "배고파요. 과자요."
   },
   {
    "symbols": [
@@ -713,7 +697,7 @@
     "water"
    ],
    "context": "any",
-   "sentence": "목말라요. 물 주세요."
+   "sentence": "목말라요. 물이요."
   },
   {
    "symbols": [
@@ -731,7 +715,7 @@
     "juice"
    ],
    "context": "meal",
-   "sentence": "목말라서 주스를 마시고 싶어요."
+   "sentence": "목말라요. 주스 마시고 싶어요."
   },
   {
    "symbols": [
@@ -998,7 +982,7 @@
     "mulberry:mum_parent"
    ],
    "context": "school",
-   "sentence": "집에 가고 싶어요. 엄마랑 같이요."
+   "sentence": "엄마, 집에 가고 싶어요."
   },
   {
    "symbols": [
@@ -1218,7 +1202,7 @@
     "water"
    ],
    "context": "any",
-   "sentence": "더워요. 물 주세요."
+   "sentence": "더워요. 물이요."
   },
   {
    "symbols": [
@@ -1278,7 +1262,7 @@
     "mulberry:mum_parent"
    ],
    "context": "any",
-   "sentence": "무서워요. 엄마 불러 주세요."
+   "sentence": "엄마, 무서워요."
   },
   {
    "symbols": [
@@ -1652,7 +1636,7 @@
     "help"
    ],
    "context": "home",
-   "sentence": "잠옷 입는 것 좀 도와주세요."
+   "sentence": "잠옷 좀 도와주세요."
   },
   {
    "symbols": [
@@ -1760,7 +1744,7 @@
     "tired"
    ],
    "context": "any",
-   "sentence": "피곤해서 그만할래요."
+   "sentence": "피곤해요. 그만할래요."
   },
   {
    "symbols": [
@@ -1814,7 +1798,7 @@
     "eat"
    ],
    "context": "meal",
-   "sentence": "충분히 먹었어요."
+   "sentence": "먹는 건 충분해요."
   },
   {
    "symbols": [
