@@ -91,11 +91,10 @@ class AacService:
 
     def mypage(self, profile_id, period="week", now=None):
         profile = self.store.profile(profile_id)
-        stats = mypage_stats(self.store.timeline(profile_id), self.store.usage(profile_id)["symbols"], period, now)
+        stats = mypage_stats(self.store.timeline(profile_id), period, now)
         stats["ranking"] = [{**symbol_view(row["id"]), **row} for row in stats["ranking"]]
         stats["pairs"] = [{**row, "from": symbol_view(row["from"]), "to": symbol_view(row["to"])} for row in stats["pairs"]]
-        stats["personalized"] = [{**symbol_view(row["id"]), **row} for row in stats["personalized"]]
-        return {"profile": profile, **stats, "modes": self.store.stats(profile_id)}
+        return {"profile": profile, **stats}
 
     def clear_history(self, profile_id):
         self.store.profile(profile_id)

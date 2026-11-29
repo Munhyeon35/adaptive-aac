@@ -24,47 +24,49 @@ def message(symbols, created_at, elapsed_ms=1000):
 class InsightTests(unittest.TestCase):
     def test_days_follow_korean_time_not_utc(self):
         # 16:00 UTC on the 27th is already 01:00 on the 28th in Korea.
-        stats = mypage_stats([message(["eat"], datetime(2026, 11, 27, 16, 0, tzinfo=timezone.utc))], {}, "week", NOW)
+        stats = mypage_stats([message(["eat"], datetime(2026, 11, 27, 16, 0, tzinfo=timezone.utc))], "week", NOW)
         self.assertEqual(stats["activity"][-1], {"key": "2026-11-28", "label": "11/28", "messages": 1, "symbols": 1})
         self.assertEqual(stats["summary"]["first_used"], "2026-11-28")
 
     def test_period_buckets(self):
-        lengths = {period: len(mypage_stats([], {}, period, NOW)["activity"]) for period in ("week", "month", "year", "all")}
-        self.assertEqual(lengths, {"week": 7, "month": 30, "year": 12, "all": 1})
-        year = mypage_stats([], {}, "year", NOW)["activity"]
-        self.assertEqual((year[0]["key"], year[-1]["key"], year[-1]["label"]), ("2025-12", "2026-11", "11월"))
+        lengths = {period: len(mypage_stats([], period, NOW)["activity"]) for period in ("week", "month", "year", "all")}
+        self.assertEqual(lengths, {"week": 7, "month": 30, "year": 1, "all": 1})
+        # Months start at the first use instead of showing empty months.
+        recent = mypage_stats([message(["eat"], NOW - timedelta(days=70))], "year", NOW)["activity"]
+        self.assertEqual([row["label"] for row in recent], ["9월", "10월", "11월"])
         old = [message(["eat"], NOW - timedelta(days=400))]
-        everything = mypage_stats(old, {}, "all", NOW)["activity"]
+        year = mypage_stats(old, "year", NOW)["activity"]
+        self.assertEqual((year[0]["key"], year[0]["label"], year[-1]["key"]), ("2025-12", "25년 12월", "2026-11"))
+        everything = mypage_stats(old, "all", NOW)["activity"]
         self.assertEqual((everything[0]["key"], everything[-1]["key"]), ("2025-10", "2026-11"))
         self.assertEqual(everything[0]["messages"], 1)
 
     def test_summary_and_streak(self):
         messages = [message(["eat", "bread"], NOW - timedelta(days=days), 2000) for days in (0, 1, 2, 4)]
-        summary = mypage_stats(messages, {}, "week", NOW)["summary"]
+        summary = mypage_stats(messages, "week", NOW)["summary"]
         self.assertEqual(summary, {"messages": 4, "symbols": 8, "active_days": 4, "streak_days": 3,
                                    "first_used": "2026-11-24", "average_seconds": 2.0})
         # No message today yet: yesterday's streak is still alive.
-        self.assertEqual(mypage_stats(messages[1:], {}, "week", NOW)["summary"]["streak_days"], 2)
-        self.assertEqual(mypage_stats([], {}, "week", NOW)["summary"]["average_seconds"], None)
+        self.assertEqual(mypage_stats(messages[1:], "week", NOW)["summary"]["streak_days"], 2)
+        self.assertEqual(mypage_stats([], "week", NOW)["summary"]["average_seconds"], None)
 
     def test_ranking_pairs_and_period_filter(self):
         messages = [message(["eat", "bread"], NOW - timedelta(days=1)),
                     message(["eat", "rice", "more"], NOW),
                     message(["drink", "water"], NOW - timedelta(days=20))]
-        week = mypage_stats(messages, {"water": 0.4, "eat": 1.9}, "week", NOW)
+        week = mypage_stats(messages, "week", NOW)
         self.assertEqual([(row["id"], row["count"]) for row in week["ranking"]],
                          [("eat", 2), ("more", 1), ("rice", 1), ("bread", 1)])
         self.assertEqual(week["ranking"][0]["last_used"], "2026-11-28")
         self.assertEqual(week["pairs"][0], {"from": "eat", "to": "bread", "count": 1})
         self.assertNotIn("water", [row["id"] for row in week["ranking"]])
         self.assertEqual(week["period_summary"], {"messages": 2, "symbols": 5})
-        self.assertEqual(week["personalized"], [{"id": "eat", "weight": 1.9}, {"id": "water", "weight": 0.4}])
-        month = mypage_stats(messages, {}, "month", NOW)
+        month = mypage_stats(messages, "month", NOW)
         self.assertIn("water", [row["id"] for row in month["ranking"]])
 
     def test_unknown_period_is_rejected(self):
         with self.assertRaises(ValueError):
-            mypage_stats([], {}, "decade", NOW)
+            mypage_stats([], "decade", NOW)
 
 
 class MyPageApiTests(unittest.TestCase):
@@ -113,7 +115,7 @@ class MyPageApiTests(unittest.TestCase):
         bread = next(row for row in data["ranking"] if row["id"] == "bread")
         self.assertEqual(bread["image"], "/symbols/bread.svg")
         self.assertEqual(data["pairs"][0]["from"]["label"], "먹고 싶어요")
-        self.assertEqual(data["personalized"][0]["id"], "eat")
+        self.assertNotIn("personalized", data)
         self.assertEqual(len(data["activity"]), 7)
         self.assertEqual(client.get("/api/mypage", params={"period": "year"}).json()["period"], "year")
         self.assertEqual(client.get("/api/mypage", params={"period": "decade"}).status_code, 400)

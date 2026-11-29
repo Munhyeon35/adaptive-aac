@@ -8,7 +8,6 @@ LOCAL_TZ = timezone(timedelta(hours=9), "KST")
 PERIODS = ("week", "month", "year", "all")
 RANKING_SIZE = 10
 PAIR_SIZE = 5
-PERSONALIZED_SIZE = 5
 MAX_ALL_MONTHS = 60
 
 
@@ -40,22 +39,21 @@ def _buckets(period, today, first_day):
         count = 7 if period == "week" else 30
         days = [today - timedelta(days=offset) for offset in range(count - 1, -1, -1)]
         return [(d.isoformat(), f"{d.month}/{d.day}", d, d + timedelta(days=1)) for d in days]
-    if period == "year":
-        count = 12
-    else:
-        first = first_day or today
-        count = min(MAX_ALL_MONTHS, (today.year - first.year) * 12 + today.month - first.month + 1)
+    # Months start at the first use, so a new account does not see a row of empty months.
+    first = first_day or today
+    since_first = (today.year - first.year) * 12 + today.month - first.month + 1
+    count = min(12 if period == "year" else MAX_ALL_MONTHS, since_first)
     starts = [_month_start(today, back) for back in range(count - 1, -1, -1)]
     buckets = []
     for start in starts:
         end = _month_start(start, -1)
-        label = f"{start.month}월" if period == "year" else f"{start.year % 100:02d}.{start.month:02d}"
+        label = f"{start.month}월" if start.year == today.year else f"{start.year % 100}년 {start.month}월"
         buckets.append((start.strftime("%Y-%m"), label, start, end))
     return buckets
 
 
-def mypage_stats(messages, personal_weights, period="week", now=None):
-    """messages: dicts with symbols (list), created_at (ISO), elapsed_ms. personal_weights: {symbol_id: weight}."""
+def mypage_stats(messages, period="week", now=None):
+    """messages: dicts with symbols (list), created_at (ISO), elapsed_ms."""
     if period not in PERIODS:
         raise ValueError("기간을 확인해 주세요.")
     today = (now or datetime.now(timezone.utc)).astimezone(LOCAL_TZ).date()
@@ -92,7 +90,6 @@ def mypage_stats(messages, personal_weights, period="week", now=None):
     ranking = [{"id": symbol_id, "count": count, "last_used": last_used[symbol_id].isoformat()}
                for symbol_id, count in ranked[:RANKING_SIZE]]
     top_pairs = sorted(pairs.items(), key=lambda item: (-item[1], item[0]))[:PAIR_SIZE]
-    personalized = sorted(personal_weights.items(), key=lambda item: (-item[1], item[0]))[:PERSONALIZED_SIZE]
 
     return {
         "period": period,
@@ -102,5 +99,4 @@ def mypage_stats(messages, personal_weights, period="week", now=None):
         "activity": activity,
         "ranking": ranking,
         "pairs": [{"from": first, "to": second, "count": count} for (first, second), count in top_pairs],
-        "personalized": [{"id": symbol_id, "weight": round(weight, 2)} for symbol_id, weight in personalized],
     }
