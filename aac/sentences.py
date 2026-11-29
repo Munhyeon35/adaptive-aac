@@ -77,8 +77,8 @@ GO_FORMS = ("가고", "가요", "갈", "가자", "가서", "가기", "가야", "
 CORE_FORMS = {
     "eat": [("먹",)], "drink": [("마시", "마실", "마셔")], "go": [GO_FORMS],
     "want": [("주세요", "줘", "주실", "주시", "원해", "원하", "갖고 싶", "필요")],
-    "help": [("도와주", "도와 주", "도움")],  # "도와드릴게요" offers help instead of asking.
-    "rest": [("쉬",)], "play": [("놀",)],
+    "help": [("도와주", "도와 주", "도와줘", "도움")],  # "도와드릴게요" offers help instead of asking.
+    "rest": [("쉬",)], "play": [("놀", "노는", "노니")],
     "go_home": [("집",), GO_FORMS], "go_out": [("밖", "나가", "나갈")],
     "hungry": [("배고프", "배고파", "배가 고")], "thirsty": [("목마르", "목말라", "목이 마")],
     "hurt": [("아파", "아프", "아픈", "아퍼")], "tired": [("피곤",)],
@@ -86,6 +86,13 @@ CORE_FORMS = {
     "hot": [("더워", "덥")], "cold": [("추워", "춥")],
     "yes": [("네", "예", "응")], "no": [("아니요", "아니에요", "아뇨")], "not": [NEGATION_FORMS], "more": [("더",)],
     "thanks": [("고마", "감사")], "stop": [("그만",)], "like": [("좋아", "좋")],
+}
+# Mulberry feelings are nouns ("신남", "화남") whose natural sentence form differs from the
+# label, so the generic word rule would reject "신나요" or "화가 나요". Keyed by label.
+LABEL_FORMS = {
+    "기쁨": CORE_FORMS["happy"], "슬픔": CORE_FORMS["sad"], "신남": [("신나", "신났", "신이 나")],
+    "화남": [("화나", "화가 나", "화났", "화가 났")], "놀람": [("놀라", "놀랐", "놀람")],
+    "웃음": [("웃",)], "걱정": [("걱정",)], "두려움": [("두려", "무서")],
 }
 SENTENCE_EXTRA_CHARS = set(" .,!?~")
 
@@ -107,7 +114,11 @@ def _grounded(symbol_id, text):
     groups = CORE_FORMS.get(symbol_id)
     if groups:
         return all(any(form in text or form.replace(" ", "") in compact for form in group) for group in groups)
-    return all(stem in compact for stem in _label_stems(BY_ID[symbol_id]["label"]))
+    label = BY_ID[symbol_id]["label"]
+    forms = LABEL_FORMS.get(label, [])
+    if forms and all(any(form in text or form.replace(" ", "") in compact for form in group) for group in forms):
+        return True
+    return all(stem in compact for stem in _label_stems(label))
 
 
 def validate_sentence(text, selected):

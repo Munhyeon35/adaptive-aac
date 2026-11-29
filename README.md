@@ -89,7 +89,12 @@ python setup_local.py --data /path/to/aac-interactions.json --iters 100
 
 # 기존 활성 모델을 바꾸지 않고 다른 백엔드를 학습·평가
 python setup_local.py --backend transformers --device cpu --no-activate
+
+# 다음 그림 추천과 문장 생성을 한 어댑터로 함께 학습 (Transformers 전용)
+python setup_local.py --backend transformers --device cpu --training lora --sentences --no-activate
 ```
+
+`--sentences`는 `data/sentences.synthetic.json`(직접 작성한 합성 문장)과 규칙이 조합한 문장을 같은 수 이하로 섞어 문장 예제를 만듭니다. 학습 후 `after-sentences.json`에 문장 검증 통과율이 기록되고, 학습 전보다 좋아지면서 0.6 이상일 때만 모델 설정에 `"tasks": ["recommend", "sentence"]`가 들어갑니다. 이 항목이 없는 기존 모델은 추천 전용이고 문장은 규칙으로 만듭니다. 학습 전 시험은 `.env`에 `AAC_LOCAL_SENTENCE=1`(강제로 끄기는 `0`)로 할 수 있습니다. 모델 문장은 항상 제안일 뿐이며, 고른 그림이 모두 들어가고 부정이 유지된 문장만 보여 주고 사용자가 확정해야 저장됩니다.
 
 설치가 완료된 다음부터는 `python run.py`만 실행하면 됩니다. 기본 주소는 `http://localhost:8765`이고 모델 추천은 **내 기기 AI 추천**으로 표시됩니다. 규칙 추천만 쓰려면 `.env`에 `AAC_LOCAL_MODEL=off`를 설정하세요. 최초 설치는 패키지·모델 다운로드 때문에 더 오래 걸릴 수 있습니다.
 

@@ -12,11 +12,14 @@ import sys
 import time
 
 from aac.config import ROOT
-from aac.local_model import MODEL_REPO, parse_ids
+from aac.local_model import MODEL_REPO, SENTENCE_TOKEN_BUDGET, parse_ids, parse_sentence
 from aac.runtime import CHAT_TEMPLATE_KWARGS
+from aac.sentences import validate_sentence
 
 
 def measure(model, tokenizer, rows, generate, sampler):
+    """Next-symbol rows only; sentence rows are scored by `measure_sentences`."""
+    rows = [row for row in rows if row.get("task", "recommend") == "recommend"]
     hits, valid, results = 0, 0, []
     for row in rows:
         prompt = tokenizer.apply_chat_template(row["messages"][:-1], tokenize=False, add_generation_prompt=True,
@@ -36,6 +39,49 @@ def measure(model, tokenizer, rows, generate, sampler):
         results.append({"selected": payload["selected"], "target_ids": targets, "predicted_ids": ids,
                         "valid": bool(ids), "hit": hit, "seconds": elapsed, "raw_output": output})
     return {"examples": len(rows), "valid_output_rate": valid / len(rows), "hit_at_6": hits / len(rows), "results": results}
+
+
+def measure_sentences(model, tokenizer, rows, generate, sampler):
+    """Sentence rows: JSON shape, the serving validator (what users would actually be offered), exact match."""
+    rows = [row for row in rows if row.get("task") == "sentence"]
+    if not rows:
+        return None
+    parsed = grounded = exact = 0
+    results = []
+    for row in rows:
+        prompt = tokenizer.apply_chat_template(row["messages"][:-1], tokenize=False, add_generation_prompt=True,
+                                               **CHAT_TEMPLATE_KWARGS)
+        target = json.loads(row["messages"][-1]["content"])["sentence"]
+        started = time.monotonic()
+        output = generate(model, tokenizer, prompt=prompt, sampler=sampler, max_tokens=SENTENCE_TOKEN_BUDGET,
+                          verbose=False)
+        elapsed = round(time.monotonic() - started, 3)
+        sentence, accepted, reason = None, False, None
+        try:
+            sentence = parse_sentence(output)
+            parsed += 1
+            sentence = validate_sentence(sentence, row["symbols"])
+            accepted = True
+            grounded += 1
+            exact += sentence == target
+        except ValueError as error:
+            reason = str(error)
+        results.append({"symbols": row["symbols"], "target": target, "sentence": sentence, "accepted": accepted,
+                        "reason": reason, "seconds": elapsed, "raw_output": output})
+    return {"examples": len(rows), "valid_output_rate": parsed / len(rows), "grounded_rate": grounded / len(rows),
+            "exact_match_rate": exact / len(rows), "results": results}
+
+
+# Local sentences are enabled only when the saved adapter clearly beats the untrained model.
+SENTENCE_MIN_GROUNDED_RATE = 0.6
+
+
+def adapter_tasks(before_sentences, after_sentences):
+    if not after_sentences:
+        return ["recommend"]
+    improved = after_sentences["grounded_rate"] > (before_sentences or {}).get("grounded_rate", 0)
+    return ["recommend", "sentence"] if improved and after_sentences["grounded_rate"] >= SENTENCE_MIN_GROUNDED_RATE \
+        else ["recommend"]
 
 
 def main():

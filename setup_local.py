@@ -20,6 +20,9 @@ def main():
     parser.add_argument("--iters", type=int, default=80)
     parser.add_argument("--data", type=Path, help="Reviewed export JSON; defaults to synthetic template examples")
     parser.add_argument("--prepare-only", action="store_true", help="Build data splits without downloading or training")
+    parser.add_argument("--sentences", type=Path, nargs="?", const=ROOT / "data/sentences.synthetic.json",
+                        help="Also train the sentence task (Transformers only) from synthetic targets; "
+                             "default file: data/sentences.synthetic.json")
     parser.add_argument("--skip-install", action="store_true", help="Use the selected backend's existing environment")
     parser.add_argument("--serve", action="store_true", help="Start AAC after successful training")
     parser.add_argument("--backend", choices=("auto", "mlx", "transformers"), default="auto")
@@ -54,7 +57,9 @@ def main():
             from scripts.synthetic_data import synthetic_records
             input_path = run_dir / "source-synthetic.json"
             input_path.write_text(json.dumps(synthetic_records(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        manifest = prepare_splits(input_path, run_dir / "data")
+        if args.sentences is not None and args.backend == "mlx":
+            raise ValueError("--sentences is supported on the Transformers backend only.")
+        manifest = prepare_splits(input_path, run_dir / "data", sentences_path=args.sentences)
         print(f"Prepared data: {manifest['example_counts']}\nRun directory: {run_dir}", flush=True)
         if args.prepare_only:
             status(state="prepared_only")
@@ -68,6 +73,8 @@ def main():
             raise ValueError("The MLX backend uses Apple GPU QLoRA. Use --backend transformers for CPU/CUDA LoRA.")
         if backend == "transformers" and platform.system() == "Darwin" and platform.machine() == "x86_64" and sys.version_info >= (3, 13):
             raise RuntimeError("Intel Mac requires Python 3.11 or 3.12 for the PyTorch 2.2.2 wheels.")
+        if args.sentences is not None and backend != "transformers":
+            raise ValueError("--sentences is supported on the Transformers backend only; use --backend transformers.")
         status(backend=backend)
         print(f"Local backend: {backend}", flush=True)
         env_path = environment_dir(backend)

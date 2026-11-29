@@ -11,7 +11,7 @@ import sys
 
 from aac.config import ROOT
 from aac.torch_model import MODEL_REPO, SUPPORTED_MODELS, encode_example, generate_text, load_model, resolve_device
-from scripts.train_local import measure
+from scripts.train_local import adapter_tasks, measure, measure_sentences
 
 
 LORA_TARGETS = {"attention": ["q_proj", "v_proj"],
@@ -34,8 +34,13 @@ def train_adapter(model, tokenizer, train_rows, valid_rows, adapter, iters, quan
     model.config.use_cache = False
     model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     train_data = [encode_example(tokenizer, row) for row in train_rows]
-    valid_data = [encode_example(tokenizer, row) for row in valid_rows]
+    # Validation loss is a progress signal; a fixed 32-row slice (whole set for small runs) keeps
+    # each pass at a few minutes on CPU.
+    valid_data = [encode_example(tokenizer, row) for row in valid_rows[:32]]
     optimizer = torch.optim.AdamW((p for p in model.parameters() if p.requires_grad), lr=learning_rate)
+    # About 20 validation passes per run: every 20 steps for short runs (as before), less often for
+    # long ones, where a full validation pass every 20 steps would cost more than training itself.
+    evaluate_every = max(20, iters // 20)
     order = list(range(len(train_data)))
     rng = random.Random(42)
 
@@ -58,7 +63,7 @@ def train_adapter(model, tokenizer, train_rows, valid_rows, adapter, iters, quan
         optimizer.step()
         if step == 0 or (step + 1) % 10 == 0 or step + 1 == iters:
             print(f"Iteration {step + 1}/{iters}: train loss={loss.item():.5f}", file=log, flush=True)
-        if (step + 1) % 20 == 0 or step + 1 == iters:
+        if (step + 1) % evaluate_every == 0 or step + 1 == iters:
             model.eval()
             with torch.no_grad():
                 valid_loss = sum(loss_for(row).item() for row in valid_data) / len(valid_data)
@@ -127,6 +132,9 @@ def main():
                 encode_example(tokenizer, row)
         before = measure(model, tokenizer, datasets["test"], generate_text, None)
         write("before.json", before)
+        before_sentences = measure_sentences(model, tokenizer, datasets["test"], generate_text, None)
+        if before_sentences:
+            write("before-sentences.json", before_sentences)
         adapter = run_dir / "adapter"
         status(stage="training")
         print(f"Training {args.iters} {state['training_method']} iterations on {device}. Log: {run_dir / 'training.log'}", flush=True)
@@ -144,11 +152,16 @@ def main():
         model, tokenizer = load_model(path, adapter, device, quantization)
         after = measure(model, tokenizer, datasets["test"], generate_text, None)
         write("after.json", after)
+        after_sentences = measure_sentences(model, tokenizer, datasets["test"], generate_text, None)
+        if after_sentences:
+            write("after-sentences.json", after_sentences)
         if after["valid_output_rate"] == 0:
             raise RuntimeError("Saved adapter produced no valid recommendations; active model unchanged. Inspect after.json.")
+        # Serving writes sentences with this adapter only when "sentence" is listed here.
+        tasks = adapter_tasks(before_sentences, after_sentences)
         active = {"backend": "transformers", "model_repo": args.model_repo, "model_revision": revision,
                   "model_path": str(path), "adapter_path": str(adapter), "quantization": quantization,
-                  "trained_at": datetime.now(timezone.utc).isoformat(), "run_dir": str(run_dir), "lora": state["lora"]}
+                  "trained_at": datetime.now(timezone.utc).isoformat(), "run_dir": str(run_dir), "lora": state["lora"], "tasks": tasks}
         write("model.json", active)
         if not args.no_activate:
             temporary = ROOT / "var/active-model.json.tmp"
@@ -156,6 +169,10 @@ def main():
             temporary.replace(ROOT / "var/active-model.json")
         status(state="completed", stage="evaluated" if args.no_activate else "activated")
         print(f"Before hit@6={before['hit_at_6']:.3f}; after hit@6={after['hit_at_6']:.3f}. Synthetic development data only.", flush=True)
+        if after_sentences:
+            print(f"Sentences grounded before={(before_sentences or {}).get('grounded_rate', 0):.3f}; "
+                  f"after={after_sentences['grounded_rate']:.3f}; exact={after_sentences['exact_match_rate']:.3f}. "
+                  f"Tasks enabled: {', '.join(tasks)}.", flush=True)
     except Exception as error:
         status(state="failed", error=str(error))
         raise
