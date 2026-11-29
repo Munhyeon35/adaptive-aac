@@ -4,6 +4,7 @@ const $ = (id) => document.getElementById(id);
 const state = {
   vocabulary: [], categories: [], byId: new Map(), profile: null, cloudAvailable: false, localModelAvailable: false,
   account: null, googleLoginAvailable: false,
+  mypage: {period: "week", nextBefore: null, lastDay: null, fromApp: false, request: 0, focusAfter: "account-open", rankingOpen: false},
   recommendationTimeout: 35000,
   selected: [], recommendations: [], excluded: [], category: null, context: "any",
   mode: "adaptive", page: 0, allPage: 0, clicks: 0, started: null, revision: 0, request: 0,
@@ -96,23 +97,16 @@ function renderAccount() {
   if (user) {
     const avatar = node("span", "avatar", initial(user.name));
     avatar.setAttribute("aria-hidden", "true");
-    button.replaceChildren(avatar, node("span", "account-label", user.name || user.email));
-    button.setAttribute("aria-label", `내 계정: ${user.name || user.email}`);
+    button.replaceChildren(avatar, node("span", "account-label", "마이페이지"));
+    button.setAttribute("aria-label", `마이페이지 (${user.name || user.email})`);
   } else {
     button.replaceChildren(document.createTextNode("로그인"));
-    button.setAttribute("aria-label", "로그인");
+    button.removeAttribute("aria-label");
   }
 }
 
 function openAccount() {
-  const user = state.account;
-  $("login-view").hidden = Boolean(user); $("account-view").hidden = !user;
-  $("account-title").textContent = user ? "내 계정" : "로그인하고 이어서 이야기해요";
-  if (user) {
-    $("account-avatar").textContent = initial(user.name);
-    $("account-name").textContent = user.name || "이름 없음";
-    $("account-email").textContent = user.email;
-  }
+  // Only signed-out visitors see this dialog; signed-in visitors go straight to my page.
   $("google-login").disabled = false; $("google-login-label").textContent = "Google 계정으로 로그인";
   $("account-status").textContent = "";
   $("account-dialog").showModal();
@@ -124,6 +118,7 @@ async function loginWithGoogle() {
   try {
     // The anonymous profile ID travels in the header, so a first login keeps this device's history.
     const {url} = await api("/api/auth/google/start", {});
+    try { sessionStorage.setItem("aac.afterLogin", "mypage"); } catch { /* the page still works, it just stays home */ }
     window.location.assign(url);
   } catch (error) {
     $("google-login").disabled = false; $("google-login-label").textContent = "Google 계정으로 로그인";
@@ -137,9 +132,9 @@ async function logout() {
     await api("/api/auth/logout", {});
     state.account = null;
     state.profile = await api("/api/profiles", {name: "나"}); persist("aac.profile", state.profile.id);
-    $("account-dialog").close(); renderAccount(); reset();
+    renderAccount(); reset(); goHome();
     showAccountNotice("로그아웃했어요. 이 기기에서는 새 사용자로 시작해요.");
-  } catch (error) { $("account-status").textContent = error.message; }
+  } catch (error) { showMypageError(error.message); }
   finally { $("logout").disabled = false; }
 }
 
@@ -155,6 +150,9 @@ function readLoginResult() {
   params.delete("login");
   const query = params.toString();
   history.replaceState(null, "", window.location.pathname + (query ? `?${query}` : "") + window.location.hash);
+  let afterLogin = null;
+  try { afterLogin = sessionStorage.getItem("aac.afterLogin"); sessionStorage.removeItem("aac.afterLogin"); } catch { /* storage blocked */ }
+  if (result === "success" && state.account && afterLogin === "mypage") history.replaceState(null, "", window.location.pathname + "#mypage");
   if (result === "success" && state.account) showAccountNotice(`${state.account.name || "회원"}님, 로그인했어요. 이제 이야기 기록이 계정에 저장돼요.`);
   else if (result === "failed") showError("Google 로그인을 마치지 못했어요. 잠시 후 다시 시도해 주세요.");
 }
@@ -410,33 +408,240 @@ function speak() {
   speechSynthesis.speak(utterance);
 }
 
-async function openHistory() {
-  $("history-dialog").showModal(); $("history-list").textContent = "이야기를 불러오고 있어요…";
+const KOREA_DATE = new Intl.DateTimeFormat("ko-KR", {timeZone: "Asia/Seoul", year: "numeric", month: "numeric", day: "numeric", weekday: "short"});
+const KOREA_TIME = new Intl.DateTimeFormat("ko-KR", {timeZone: "Asia/Seoul", hour: "numeric", minute: "2-digit"});
+function koreaParts(iso) {
+  const parts = Object.fromEntries(KOREA_DATE.formatToParts(new Date(iso)).map((part) => [part.type, part.value]));
+  return {year: Number(parts.year), month: Number(parts.month), day: Number(parts.day), weekday: parts.weekday};
+}
+// "11월 29일 (일)"; the year shows only when it is not this year.
+function koreaDay(iso) {
+  const day = koreaParts(iso), year = day.year === koreaParts(new Date().toISOString()).year ? "" : `${day.year}년 `;
+  return `${year}${day.month}월 ${day.day}일 (${day.weekday})`;
+}
+function longDate(isoDate) { const [year, month, day] = isoDate.split("-").map(Number); return `${year}년 ${month}월 ${day}일`; }
+function shortDate(isoDate) { const [, month, day] = isoDate.split("-").map(Number); return `${month}월 ${day}일`; }
+
+function historyEntry(message, onDeleted) {
+  const item = node("div", "history-item");
+  const show = node("button", "history-show");
+  show.type = "button"; show.title = "다시 보여주기";
+  show.append(node("span", "history-sentence", message.sentence), node("span", "history-time", KOREA_TIME.format(new Date(message.created_at))));
+  show.addEventListener("click", () => {
+    displayOutput(message.sentence, message.symbols); $("save-status").textContent = "이전에 전한 이야기예요.";
+  });
+  const remove = node("button", "quiet history-delete", "지우기");
+  remove.type = "button";
+  remove.setAttribute("aria-label", `“${message.sentence}” 지우기`);
+  const confirm = node("div", "history-confirm");
+  confirm.hidden = true;
+  const question = node("p", "", "이 이야기를 지울까요? 맞춤 추천에서도 빠져요.");
+  const yes = node("button", "secondary danger", "지우기"), no = node("button", "quiet", "취소");
+  yes.type = no.type = "button";
+  confirm.append(question, yes, no);
+  remove.addEventListener("click", () => { confirm.hidden = false; remove.hidden = true; no.focus(); });
+  no.addEventListener("click", () => { confirm.hidden = true; remove.hidden = false; remove.focus(); });
+  yes.addEventListener("click", async () => {
+    yes.disabled = no.disabled = true;
+    try {
+      await api("/api/history/delete", {id: message.id});
+      item.remove(); announce("이야기를 지웠어요."); onDeleted?.();
+    } catch (error) { question.textContent = error.message; yes.disabled = no.disabled = false; }
+  });
+  item.append(show, remove, confirm);
+  return item;
+}
+
+/* My page: a full view at #mypage, signed-in only. */
+const PERIOD_TEXT = {week: "최근 7일", month: "최근 30일", year: "최근 12개월", all: "처음부터 지금까지"};
+
+function showMypageError(text = "") { $("mp-status").textContent = text; $("mp-status").hidden = !text; }
+function clearHash() { history.replaceState(null, "", window.location.pathname + window.location.search); }
+
+function route() {
+  const wantsMypage = window.location.hash === "#mypage";
+  if (wantsMypage && !state.account) { clearHash(); showView(false); openAccount(); return; }
+  showView(wantsMypage);
+}
+
+function showView(mypage) {
+  const wasMypage = !$("mypage-view").hidden;
+  $("home-view").hidden = mypage; $("mypage-view").hidden = !mypage;
+  // The skip link jumps to the symbol board, which my page hides.
+  document.querySelector(".skip-link").hidden = mypage;
+  if (mypage) $("account-open").setAttribute("aria-current", "page"); else $("account-open").removeAttribute("aria-current");
+  if (mypage && !wasMypage) {
+    window.scrollTo(0, 0); $("mypage-view").focus({preventScroll: true});
+    showMypageError(); loadMypage(); loadMypageHistory(true);
+  } else if (!mypage && wasMypage) {
+    $(state.mypage.focusAfter)?.focus({preventScroll: true}); state.mypage.focusAfter = "account-open";
+  }
+}
+
+function openMypage() {
+  if (!state.account) { openAccount(); return; }
+  if (window.location.hash === "#mypage") { route(); return; }
+  state.mypage.fromApp = true; window.location.hash = "mypage";
+}
+
+function goHome(focusAfter = "account-open") {
+  state.mypage.focusAfter = focusAfter;
+  if ($("mypage-view").hidden) return;
+  // Entered from the app: step back so the browser history stays one entry long.
+  if (state.mypage.fromApp) { state.mypage.fromApp = false; history.back(); }
+  else { clearHash(); route(); }
+}
+
+async function loadMypage() {
+  const request = ++state.mypage.request, period = state.mypage.period;
+  for (const button of document.querySelectorAll("[data-period]")) button.setAttribute("aria-pressed", String(button.dataset.period === period));
+  $("mp-summary").setAttribute("aria-busy", "true");
   try {
-    const result = await api("/api/history");
-    $("history-list").replaceChildren(...result.messages.map((message) => {
-      const button = node("button", "history-item");
-      const time = `작성 ${(message.elapsed_ms / 1000).toLocaleString("ko-KR", {maximumFractionDigits: 2})}초`;
-      const cards = message.cards_seen == null ? "" : ` · 본 그림 ${message.cards_seen}개`;
-      button.append(node("p", "", message.sentence),
-        node("small", "", `${new Date(message.created_at).toLocaleString("ko-KR")} · 다시 보여주기`),
-        node("br"), node("small", "", `${time}${cards}`));
-      button.addEventListener("click", () => { $("history-dialog").close(); displayOutput(message.sentence, message.symbols); $("save-status").textContent = "이전에 전한 이야기예요."; });
-      return button;
-    }));
-    if (!result.messages.length) $("history-list").append(node("p", "subtle", "아직 저장한 이야기가 없어요. 그림을 골라 첫 이야기를 만들어 보세요."));
-    const table = node("table"), head = node("tr");
-    for (const title of ["방식", "메시지", "평균 선택", "평균 본 그림", "평균 시간"]) head.append(node("th", "", title));
-    table.append(head);
-    for (const row of result.stats) {
-      const tr = node("tr");
-      const cards = row.measured_messages ? `${row.average_cards_seen}개 (${row.measured_messages}건)` : "—";
-      for (const value of [row.mode === "adaptive" ? "맞춤 추천" : "기본 그림판", row.messages,
-        row.average_selections, cards, `${row.average_seconds}초`]) tr.append(node("td", "", value));
-      table.append(tr);
+    const data = await api(`/api/mypage?period=${period}`);
+    if (request !== state.mypage.request) return;
+    renderMypage(data);
+  } catch (error) {
+    if (request !== state.mypage.request) return;
+    if (error.status === 401) { state.account = null; renderAccount(); goHome(); openAccount(); return; }
+    showMypageError(error.message);
+  } finally { if (request === state.mypage.request) $("mp-summary").setAttribute("aria-busy", "false"); }
+}
+
+function renderMypage(data) {
+  const name = data.user.name || data.profile.name || "회원";
+  $("mp-avatar").textContent = initial(name);
+  $("mypage-title").textContent = `${name}님의 기록`;
+  $("mp-email").textContent = data.user.email;
+  $("mp-since").textContent = data.summary.first_used ? `${longDate(data.summary.first_used)}부터 사용` : "";
+  renderSummary(data.summary);
+  const period = PERIOD_TEXT[data.period];
+  $("mp-activity-caption").textContent = `${period} · 이야기 ${data.period_summary.messages}개`;
+  $("mp-ranking-caption").textContent = period;
+  renderActivity(data.activity, data.period);
+  state.mypage.ranking = data.ranking; renderRanking(data.ranking);
+  renderPairs(data.pairs);
+}
+
+function renderSummary(summary) {
+  const tiles = [
+    ["전한 이야기", `${summary.messages}개`, ""],
+    ["고른 그림", `${summary.symbols}개`, ""],
+    ["사용한 날", `${summary.active_days}일`, summary.streak_days > 1 ? `${summary.streak_days}일째 연속` : ""],
+    ["작성 시간", summary.average_seconds == null ? "기록 없음" : `평균 ${Math.round(summary.average_seconds)}초`, ""],
+  ];
+  $("mp-summary").replaceChildren(...tiles.map(([label, value, note]) => {
+    const tile = node("div", "mp-tile");
+    tile.append(node("span", "mp-tile-label", label), node("strong", "mp-tile-value", value));
+    if (note) tile.append(node("small", "mp-tile-note", note));
+    return tile;
+  }));
+}
+
+function renderActivity(activity, period) {
+  const max = Math.max(...activity.map((row) => row.messages));
+  const box = $("mp-activity");
+  if (!max) { box.replaceChildren(node("p", "mp-empty", `${PERIOD_TEXT[period]} 동안 전한 이야기가 없어요.`)); return; }
+  // Few bars carry their number on top; the 30-day view relies on the hover tip instead.
+  const labelled = activity.length <= 12;
+  const bars = node("div", labelled ? "mp-bars labelled" : "mp-bars");
+  bars.setAttribute("aria-hidden", "true");
+  const every = activity.length <= 12 ? 1 : activity.length <= 31 ? 5 : Math.ceil(activity.length / 8);
+  activity.forEach((row, index) => {
+    const column = node("div", "mp-bar-col");
+    column.dataset.tip = `${row.label} · 이야기 ${row.messages}개`;
+    const track = node("div", "mp-bar-track"), bar = node("span", row.messages ? "mp-bar" : "mp-bar empty");
+    bar.style.height = row.messages ? `${Math.max(4, (row.messages / max) * 100)}%` : "";
+    if (labelled && row.messages) bar.append(node("span", "mp-bar-value", String(row.messages)));
+    track.append(bar);
+    const named = index % every === 0 || index === activity.length - 1;
+    column.append(track, node("span", "mp-bar-label", named ? row.label : ""));
+    bars.append(column);
+  });
+  // The same numbers as a table for screen readers.
+  const table = node("table", "sr-only"), head = node("tr");
+  table.append(node("caption", "", `${PERIOD_TEXT[period]} 사용 횟수`));
+  for (const title of ["기간", "전한 이야기", "고른 그림"]) head.append(node("th", "", title));
+  table.append(head);
+  for (const row of activity) {
+    const tr = node("tr");
+    for (const value of [row.label, `${row.messages}개`, `${row.symbols}번`]) tr.append(node("td", "", value));
+    table.append(tr);
+  }
+  box.replaceChildren(bars, table);
+}
+
+const RANKING_PREVIEW = 5;
+
+function renderRanking(rows) {
+  const list = $("mp-ranking"), more = $("mp-ranking-more");
+  more.hidden = rows.length <= RANKING_PREVIEW;
+  more.textContent = state.mypage.rankingOpen ? "접기" : `${rows.length}위까지 보기`;
+  more.setAttribute("aria-expanded", String(state.mypage.rankingOpen));
+  if (!rows.length) { list.replaceChildren(node("li", "mp-empty", "이 기간에 고른 그림이 없어요.")); return; }
+  const max = rows[0].count;
+  const visible = state.mypage.rankingOpen ? rows : rows.slice(0, RANKING_PREVIEW);
+  list.replaceChildren(...visible.map((row, index) => {
+    const item = node("li", "mp-rank-item");
+    const body = node("div", "mp-rank-body"), top = node("div", "mp-rank-top");
+    top.append(node("span", "mp-rank-label", row.label), node("span", "mp-rank-note", `마지막 ${shortDate(row.last_used)}`));
+    const meter = node("div", "mp-meter"), fill = node("span");
+    fill.style.width = `${Math.max(4, (row.count / max) * 100)}%`;
+    meter.append(fill); meter.setAttribute("aria-hidden", "true");
+    body.append(top, meter);
+    item.append(node("span", "mp-rank-no", String(index + 1)), symbolVisual(row, "mp-rank-symbol"), body, node("span", "mp-rank-count", `${row.count}회`));
+    return item;
+  }));
+}
+
+function renderPairs(pairs) {
+  if (!pairs.length) { $("mp-pairs").replaceChildren(node("li", "mp-empty", "아직 이어서 고른 그림이 없어요.")); return; }
+  $("mp-pairs").replaceChildren(...pairs.map((pair) => {
+    const item = node("li", "mp-pair");
+    const arrow = node("span", "mp-pair-arrow", "→"); arrow.setAttribute("aria-label", "다음에");
+    item.append(symbolVisual(pair.from, "mp-pair-symbol"), node("span", "mp-pair-label", pair.from.label), arrow,
+      symbolVisual(pair.to, "mp-pair-symbol"), node("span", "mp-pair-label", pair.to.label), node("span", "mp-rank-count", `${pair.count}회`));
+    return item;
+  }));
+}
+
+async function loadMypageHistory(fresh) {
+  const more = $("mp-history-more");
+  if (fresh) { state.mypage.nextBefore = null; state.mypage.lastDay = null; $("mp-history").replaceChildren(node("p", "mp-muted", "기록을 불러오고 있어요…")); }
+  more.disabled = true;
+  try {
+    const query = new URLSearchParams({limit: "20"});
+    if (!fresh && state.mypage.nextBefore) query.set("before", state.mypage.nextBefore);
+    const result = await api(`/api/history?${query}`);
+    if (fresh) $("mp-history").replaceChildren();
+    for (const message of result.messages) {
+      const day = koreaDay(message.created_at);
+      if (day !== state.mypage.lastDay) { $("mp-history").append(node("h3", "mp-day", day)); state.mypage.lastDay = day; }
+      $("mp-history").append(historyEntry(message, afterMypageDelete));
     }
-    $("stats").replaceChildren(table);
-  } catch (error) { $("history-list").textContent = error.message; }
+    if (!$("mp-history").children.length) $("mp-history").append(node("p", "mp-empty", "아직 전한 이야기가 없어요."));
+    state.mypage.nextBefore = result.next_before;
+    more.hidden = !result.next_before;
+  } catch (error) { showMypageError(error.message); }
+  finally { more.disabled = false; }
+}
+
+function afterMypageDelete() {
+  // Drop date headings left without entries, then refresh the numbers.
+  for (const heading of $("mp-history").querySelectorAll(".mp-day")) {
+    if (!heading.nextElementSibling || heading.nextElementSibling.classList.contains("mp-day")) heading.remove();
+  }
+  if (!$("mp-history").querySelector(".history-item") && $("mp-history-more").hidden) $("mp-history").replaceChildren(node("p", "mp-empty", "아직 전한 이야기가 없어요."));
+  $("mp-history-title").focus?.();
+  loadMypage(); updateBoard();
+}
+
+async function exportHistory(status) {
+  try {
+    const data = await api("/api/export");
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type: "application/json"}));
+    const anchor = node("a"); anchor.href = url; anchor.download = "aac-interactions.json"; anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (error) { status.textContent = error.message; }
 }
 
 function bind() {
@@ -474,15 +679,37 @@ function bind() {
   $("speak").addEventListener("click", speak);
   $("stop-speech").addEventListener("click", () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); $("speech-status").textContent = "읽기를 멈췄어요."; });
   $("output-dialog").addEventListener("close", () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); });
-  $("new-message").addEventListener("click", () => { $("output-dialog").close(); reset(); $("board").focus(); });
-  $("history-open").addEventListener("click", openHistory);
-  $("account-open").addEventListener("click", openAccount);
+  $("new-message").addEventListener("click", () => {
+    $("output-dialog").close(); reset();
+    if ($("mypage-view").hidden) $("board").focus(); else goHome("board");
+  });
+  $("account-open").addEventListener("click", openMypage);
+  $("mypage-back").addEventListener("click", () => goHome());
+  window.addEventListener("hashchange", route);
+  for (const button of document.querySelectorAll("[data-period]")) button.addEventListener("click", () => {
+    if (state.mypage.period === button.dataset.period) return;
+    state.mypage.period = button.dataset.period; loadMypage();
+  });
+  $("mp-history-more").addEventListener("click", () => loadMypageHistory(false));
+  $("mp-ranking-more").addEventListener("click", () => { state.mypage.rankingOpen = !state.mypage.rankingOpen; renderRanking(state.mypage.ranking || []); });
+  $("mp-export").addEventListener("click", () => exportHistory($("mp-data-status")));
+  $("mp-delete-all").addEventListener("click", () => { $("mp-delete-confirm").hidden = false; $("mp-delete-no").focus(); });
+  $("mp-delete-no").addEventListener("click", () => { $("mp-delete-confirm").hidden = true; $("mp-delete-all").focus(); });
+  $("mp-delete-yes").addEventListener("click", async () => {
+    try {
+      await api("/api/history/clear", {});
+      $("mp-delete-confirm").hidden = true; $("mp-data-status").textContent = "이야기 기록을 모두 지웠어요.";
+      loadMypage(); loadMypageHistory(true); updateBoard();
+    } catch (error) { $("mp-data-status").textContent = error.message; }
+  });
   $("google-login").addEventListener("click", loginWithGoogle);
   $("logout").addEventListener("click", logout);
   $("settings-open").addEventListener("click", () => {
     $("profile-name").value = state.profile.name; $("cloud-enabled").checked = state.profile.cloud_enabled;
     $("cloud-enabled").disabled = !state.cloudAvailable; $("large-text").checked = document.documentElement.classList.contains("large");
     $("settings-status").textContent = state.localModelAvailable ? "로컬 AI가 설정되어 있어요. 아래 설정은 클라우드 AI 사용 여부예요." : state.cloudAvailable ? "" : "로컬 모델 설치 전에는 기본 추천을 사용해요.";
+    // Signed in, history is managed on my page.
+    $("settings-data").hidden = Boolean(state.account);
     $("delete-confirm").hidden = true; $("settings-dialog").showModal();
   });
   $("settings-form").addEventListener("submit", async (event) => {
@@ -493,14 +720,7 @@ function bind() {
       persist("aac.large", String($("large-text").checked)); $("settings-dialog").close(); updateBoard();
     } catch (error) { $("settings-status").textContent = error.message; }
   });
-  $("export").addEventListener("click", async () => {
-    try {
-      const data = await api("/api/export");
-      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type: "application/json"}));
-      const anchor = node("a"); anchor.href = url; anchor.download = "aac-interactions.json"; anchor.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch (error) { $("settings-status").textContent = error.message; }
-  });
+  $("export").addEventListener("click", () => exportHistory($("settings-status")));
   $("delete-history").addEventListener("click", () => { $("delete-confirm").hidden = false; });
   $("delete-cancel").addEventListener("click", () => { $("delete-confirm").hidden = true; });
   $("delete-confirm-yes").addEventListener("click", async () => {
@@ -529,7 +749,7 @@ async function start() {
     if (!state.profile) { state.profile = await api("/api/profiles", {name: "나"}); persist("aac.profile", state.profile.id); }
     renderAccount(); readLoginResult();
     document.documentElement.classList.toggle("large", stored("aac.large") === "true");
-    bind(); renderCategories(); renderSelected(); await updateBoard();
+    bind(); renderCategories(); renderSelected(); route(); await updateBoard();
   } catch (error) { showError(`${error.message} 페이지를 새로 열어 다시 시도해 주세요.`); }
 }
 
