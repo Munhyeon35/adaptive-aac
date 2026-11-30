@@ -6,7 +6,7 @@ function trackCards() {
   let grid, presentation, total = 0;
 
   function note(button) {
-    if (!button || button.disabled || button.parentElement !== grid) return;
+    if (!button || button.disabled || !grid?.contains(button)) return;
     const id = button.dataset.symbol;
     if (!id || seen.has(id)) return;
     seen.add(id);

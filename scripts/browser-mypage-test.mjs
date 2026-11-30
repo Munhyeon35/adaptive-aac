@@ -12,8 +12,8 @@ await withBrowser(async ({send, evaluate, until, errors, navigate}) => {
     await writeFile(`artifacts/${name}.png`, Buffer.from(shot.data, "base64"));
   }
   async function tell(first, second) {
-    await until(`document.querySelector('#symbols [data-symbol="${first}"]') !== null`);
-    await click(`#symbols [data-symbol="${first}"]`);
+    await until(`document.querySelector('#symbols [data-symbol="category:${first}"]') !== null`);
+    await click(`#symbols [data-symbol="category:${first}"]`);
     await until(`document.querySelector('#symbols [data-symbol="${second}"]') !== null`);
     await click(`#symbols [data-symbol="${second}"]`);
     await click("#generate");

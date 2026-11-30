@@ -15,7 +15,7 @@ await withBrowser(async ({send, evaluate, until, errors, navigate}) => {
   }
   await screenshot("desktop");
   await trackEvalCards({evaluate});
-  await click('[data-symbol="eat"]');
+  await click('[data-symbol="category:eat"]');
   await until('document.querySelector("#symbols [data-symbol=bread]") !== null');
   await click('#symbols [data-symbol="bread"]');
   await click("#generate");
@@ -43,7 +43,7 @@ await withBrowser(async ({send, evaluate, until, errors, navigate}) => {
   assert.ok(stored.messages[0].cards_seen > 0 && stored.messages[0].elapsed_ms > 0);
   assert.ok(stored.stats.some((row) => row.average_cards_seen > 0));
   await click("#all-open");
-  assert.equal(await evaluate('document.querySelectorAll("#all-symbols button").length'), 48);
+  assert.equal(await evaluate('document.querySelectorAll("#all-symbols button[data-symbol]").length'), 48);
   await click("#all-next");
   assert.match(await evaluate('document.querySelector("#all-page-label").textContent'), /^2 /);
   await click("#all-prev");

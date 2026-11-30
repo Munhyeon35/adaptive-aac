@@ -105,9 +105,22 @@ def score_symbols(selected, history=(), context="any", usage=None):
 
 
 def _order(scores, category=None):
+    # `category` is one of the 16 intent categories the board shows (vocabulary `categories`),
+    # not the semantic `category` field used for scoring. A symbol may belong to several.
     # Stable tie order keeps motor location predictable between identical requests.
-    return sorted((i for i in scores if not category or BY_ID[i]["category"] == category),
+    return sorted((i for i in scores if not category or category in BY_ID[i]["categories"]),
                   key=lambda i: -scores[i])
+
+
+def _personal_next(selected, usage):
+    """Symbols this person has confirmed at this point of a message: first tile, after the last tile,
+    or after the exact prefix."""
+    if not selected:
+        return set(usage.get("starts", {}))
+    following = set(usage.get("transitions", {}).get(selected[-1], {}))
+    if len(selected) >= 2:
+        following |= set(usage.get("continuations", {}).get(tuple(selected), {}))
+    return following
 
 
 def rank_symbols(selected, history=(), category=None, context="any", usage=None):
@@ -115,17 +128,27 @@ def rank_symbols(selected, history=(), category=None, context="any", usage=None)
 
 
 def model_candidates(selected, history=(), category=None, context="any", excluded=(),
-                     limit=MODEL_CANDIDATE_LIMIT, required=(), scores=None):
+                     limit=MODEL_CANDIDATE_LIMIT, required=(), scores=None, usage=None):
     """Bounded allowed list shared by serving and training prompts.
 
-    Uncategorised Mulberry symbols carry no semantic signal and would otherwise
-    fill the prompt in file order ("A", "Advent", ...). They are offered to a
-    model only after the user's confirmed history gives them a positive score.
+    Seats are filled in priority order, then shown to the model in score order:
+      1. symbols this person confirmed at this point of a message, so a strong
+         semantic match (e.g. every food after "eat") cannot push history out;
+      2. the core board (non-Mulberry), so "not", "more", "help" and the other
+         starters stay choosable however many Mulberry symbols share a tag;
+      3. Mulberry symbols with a positive score. Zero-score ones carry no signal
+         and would fill the prompt in file order ("angry_man", "ankle", "ant", ...).
     The full vocabulary stays reachable through the deterministic board.
     """
-    scores = score_symbols(selected, history, context) if scores is None else scores
-    pool = [i for i in _order(scores, category) if i not in excluded
-            and (BY_ID[i]["category"] is not None or scores[i] > 0)][:limit]
+    usage = usage_profile(history) if usage is None else usage
+    scores = score_symbols(selected, history, context, usage) if scores is None else scores
+    personal = _personal_next(selected, usage)
+    ordered = [i for i in _order(scores, category) if i not in excluded
+               and (not i.startswith("mulberry:") or scores[i] > 0)]
+    seated = set(([i for i in ordered if i in personal]
+                  + [i for i in ordered if i not in personal and not i.startswith("mulberry:")]
+                  + [i for i in ordered if i not in personal and i.startswith("mulberry:")])[:limit])
+    pool = [i for i in ordered if i in seated]
     pool += [i for i in required if i in BY_ID and i not in pool and i not in selected]
     return pool
 
@@ -140,10 +163,12 @@ def validate_proposal(proposed, allowed, limit):
 
 
 def recommend(selected, history=(), category=None, context="any", excluded=(), limit=6, provider=None, usage=None):
+    usage = usage_profile(history) if usage is None else usage
     scores = score_symbols(selected, history, context, usage)
     candidates = [i for i in _order(scores, category) if i not in excluded]
     source, reason = "local", None
-    allowed = model_candidates(selected, history, category, context, excluded, scores=scores) if provider else []
+    allowed = (model_candidates(selected, history, category, context, excluded, scores=scores, usage=usage)
+               if provider else [])
     if allowed:
         try:
             proposed = validate_proposal(provider.recommend(selected, history, allowed, context, limit), allowed, limit)

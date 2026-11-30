@@ -5,10 +5,10 @@ import tempfile
 import unittest
 
 from aac.llm import OpenAIProvider
-from aac.prediction import model_candidates, recommend, usage_profile
+from aac.prediction import model_candidates, recommend, score_symbols, usage_profile
 from aac.sentences import generate_sentence, sentence_options
 from aac.storage import Store
-from aac.vocabulary import BY_ID, validate_ids
+from aac.vocabulary import BY_ID, CATEGORY_IDS, VOCABULARY, validate_ids
 from scripts.evaluate import evaluate
 from scripts.prepare_training import examples
 
@@ -111,14 +111,29 @@ class PredictionTests(unittest.TestCase):
         self.assertEqual(recommend(["eat"], history)["symbols"], recommend(["eat"], usage=usage)["symbols"])
         self.assertEqual(recommend(["eat"], usage={})["symbols"], recommend(["eat"])["symbols"])
 
-    def test_model_candidates_skip_uncategorised_symbols_until_confirmed(self):
+    def test_model_candidates_skip_unscored_mulberry_symbols_until_confirmed(self):
         for selected in ([], ["eat"], ["thanks"]):
             pool = model_candidates(selected)
+            scores = score_symbols(selected)
             self.assertLessEqual(len(pool), 80)
-            self.assertTrue(all(BY_ID[i]["category"] for i in pool))
+            self.assertFalse([i for i in pool if i.startswith("mulberry:") and scores[i] <= 0])
             self.assertFalse(set(pool) & set(selected))
+        # Confirmed history reaches the model even when ~130 foods outscore it after "eat".
         history = [{"symbols": ["eat", "mulberry:acorn"]}]
         self.assertIn("mulberry:acorn", model_candidates(["eat"], history))
+        self.assertIn("mulberry:acorn", model_candidates(["eat"], usage=usage_profile(history)))
+        self.assertIn("mulberry:acorn", model_candidates([], [{"symbols": ["mulberry:acorn"]}]))
+
+    def test_model_candidates_keep_core_board_and_score_order(self):
+        # ~1,800 tagged Mulberry symbols must not crowd out core words such as "not" or "help".
+        core = [s["id"] for s in VOCABULARY if not s["id"].startswith("mulberry:")]
+        for selected in (["want"], ["eat"], ["eat", "rice"], ["hurt"]):
+            pool = model_candidates(selected)
+            self.assertLessEqual(len(pool), 80)
+            self.assertEqual([i for i in core if i not in selected and i not in pool], [], selected)
+            scores = score_symbols(selected)
+            self.assertEqual(pool, sorted(pool, key=lambda i: -scores[i]))
+        self.assertIn("not", model_candidates(["want"]))
         self.assertIn("mulberry:acorn", model_candidates(["eat"], required=["mulberry:acorn"]))
         self.assertNotIn("bread", model_candidates(["eat"], excluded=["bread"]))
 
@@ -133,8 +148,20 @@ class PredictionTests(unittest.TestCase):
         self.assertEqual(result["source"], "fallback")
 
     def test_category_remains_accessible(self):
-        result = recommend(["eat"], category="place")
-        self.assertTrue(all(s["category"] == "place" for s in result["symbols"]))
+        result = recommend(["eat"], category="go_out")
+        self.assertTrue(result["symbols"])
+        self.assertTrue(all("go_out" in s["categories"] for s in result["symbols"]))
+
+    def test_every_board_category_filters_by_intent_category(self):
+        # The board sends the 16 intent categories; filtering on the semantic field left most empty.
+        for category in CATEGORY_IDS:
+            for selected in ([], ["want"]):
+                result = recommend(selected, category=category)
+                self.assertTrue(result["symbols"], (category, selected))
+                self.assertTrue(all(category in s["categories"] for s in result["symbols"]), category)
+                pool = model_candidates(selected, category=category)
+                self.assertTrue(pool, (category, selected))
+                self.assertTrue(all(category in BY_ID[i]["categories"] for i in pool), category)
 
     def test_validation_rejects_duplicates_unknown_and_non_strings(self):
         for ids in (["eat", "eat"], ["unknown"], [[]], None, "eat"):
