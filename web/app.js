@@ -404,11 +404,11 @@ async function logout() {
     reset();
     goHome();
 
-    await loadPersonalData();
-
     showAccountNotice(
       "로그아웃했어요. 이 기기에서는 새 사용자로 시작해요."
     );
+
+    await loadPersonalData();
 
   } catch (error) {
     showMypageError(error.message);
