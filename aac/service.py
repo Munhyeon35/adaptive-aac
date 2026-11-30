@@ -1,16 +1,12 @@
 """Domain service behind the HTTP API. Validates domain rules, independent of the web framework."""
 
+from datetime import datetime, timezone
 import uuid
 
+from .insights import mypage_stats
 from .prediction import recommend
 from .sentences import generate_sentence
-from .vocabulary import (
-    CATEGORIES,
-    CATEGORY_IDS,
-    VOCABULARY,
-    BY_ID,
-    validate_ids
-)
+from .vocabulary import BY_ID, CATEGORIES, CATEGORY_IDS, VOCABULARY, validate_ids
 
 CONTEXTS = {"any", "home", "school", "meal"}
 MODES = {"adaptive", "static"}
@@ -26,6 +22,21 @@ def name_value(value):
     if not isinstance(value, str) or not 1 <= len(value.strip()) <= 30:
         raise ValueError("이름은 1~30자로 입력해 주세요.")
     return value.strip()
+
+
+def message_id_value(value):
+    try:
+        return str(uuid.UUID(str(value)))
+    except (ValueError, TypeError, AttributeError):
+        raise ValueError("메시지 식별자를 확인해 주세요.") from None
+
+
+def symbol_view(symbol_id):
+    """Display fields for one symbol; an ID missing from the vocabulary still shows as text."""
+    symbol = BY_ID.get(symbol_id)
+    if not symbol:
+        return {"id": symbol_id, "label": symbol_id, "icon": "", "image": None}
+    return {"id": symbol_id, "label": symbol["label"], "icon": symbol["icon"], "image": symbol.get("image")}
 
 
 def context_value(value):
@@ -73,13 +84,33 @@ class AacService:
             cloud_enabled
         )
 
-    def history(self, profile_id):
+    def history(self, profile_id, before=None, limit=100):
         self.store.profile(profile_id)
+        limit = bounded_int(limit, 1, 100)
+        if before is not None:
+            try:
+                moment = datetime.fromisoformat(before)
+            except (TypeError, ValueError):
+                raise ValueError("기록 위치를 확인해 주세요.") from None
+            # Stored timestamps are UTC ISO strings, so the cursor must be too for string comparison.
+            before = (moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)).astimezone(timezone.utc).isoformat()
+        # One extra row tells whether an older page exists without a separate count query.
+        rows = self.store.history(profile_id, limit=limit + 1, before=before)
+        messages = rows[:limit]
+        return {"messages": messages, "stats": self.store.stats(profile_id),
+                "next_before": messages[-1]["created_at"] if len(rows) > limit else None}
 
-        return {
-            "messages": self.store.history(profile_id),
-            "stats": self.store.stats(profile_id)
-        }
+    def delete_message(self, profile_id, message_id):
+        self.store.profile(profile_id)
+        self.store.delete_message(profile_id, message_id_value(message_id))
+        return {"deleted": True}
+
+    def mypage(self, profile_id, period="week", now=None):
+        profile = self.store.profile(profile_id)
+        stats = mypage_stats(self.store.timeline(profile_id), period, now)
+        stats["ranking"] = [{**symbol_view(row["id"]), **row} for row in stats["ranking"]]
+        stats["pairs"] = [{**row, "from": symbol_view(row["from"]), "to": symbol_view(row["to"])} for row in stats["pairs"]]
+        return {"profile": profile, **stats}
 
     def clear_history(self, profile_id):
         self.store.profile(profile_id)
@@ -287,15 +318,7 @@ class AacService:
 
         if mode not in MODES:
             raise ValueError("선택 모드를 확인해 주세요.")
-
-        try:
-            message_id = str(uuid.UUID(str(message_id)))
-
-        except (ValueError, TypeError, AttributeError):
-            raise ValueError(
-                "메시지 식별자를 확인해 주세요."
-            ) from None
-
+        message_id = message_id_value(message_id)
         if cards_seen is not None:
             cards_seen = bounded_int(
                 cards_seen,

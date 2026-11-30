@@ -9,7 +9,7 @@ import {setTimeout as delay} from "node:timers/promises";
 
 const origin = "http://localhost:8765";
 
-export async function withBrowser(run, {localManifest, visible = false} = {}) {
+export async function withBrowser(run, {localManifest, visible = false, fakeGoogle = false} = {}) {
   const executable = process.env.CHROMIUM_PATH;
   if (!executable) throw new Error("Set CHROMIUM_PATH to your Chrome or Chromium executable.");
   const profile = await mkdtemp(join(tmpdir(), "aac-chromium-"));
@@ -19,6 +19,7 @@ export async function withBrowser(run, {localManifest, visible = false} = {}) {
   ], {stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"]});
   const bridge = spawn(process.env.PYTHON || "python3", [
     "-m", "scripts.browser_bridge", ...(localManifest ? ["--local-manifest", localManifest] : []),
+    ...(fakeGoogle ? ["--fake-google"] : []),
   ], {stdio: ["pipe", "pipe", "inherit"], env: {...process.env, PYTHONIOENCODING: "utf-8"}});
   let browserError = "", buffer = "", nextId = 0;
   const errors = [];
@@ -88,7 +89,7 @@ export async function withBrowser(run, {localManifest, visible = false} = {}) {
           requestId, responseCode: result.status, responseHeaders: result.headers, body: result.body,
         }, message.sessionId).catch((error) => errors.push(error.message)));
         bridge.stdin.write(JSON.stringify({
-          id, path: url.pathname, method: request.method, headers: request.headers, body: request.postData || "",
+          id, path: url.pathname + url.search, method: request.method, headers: request.headers, body: request.postData || "",
         }) + "\n");
       } else if (message.method === "Runtime.exceptionThrown") {
         errors.push(message.params.exceptionDetails.exception?.description || message.params.exceptionDetails.text);

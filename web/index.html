@@ -22,8 +22,6 @@
       </a>
 
       <div class="header-actions">
-        <span class="local-tag"><i></i> 나만의 소통 공간</span>
-        <button id="history-open" class="quiet">지난 이야기</button>
         <button id="settings-open" class="quiet" aria-label="설정 열기">
           ⚙ <span>설정</span>
         </button>
@@ -33,7 +31,7 @@
       </div>
     </header>
 
-    <main>
+    <main id="home-view">
       <section class="intro">
         <div>
           <p class="eyebrow">작은 선택으로, 더 가까이</p>
@@ -256,6 +254,47 @@
       </footer>
 
     </main>
+    <main id="mypage-view" class="mypage" aria-labelledby="mypage-title" tabindex="-1" hidden>
+      <div class="mypage-top">
+        <button id="mypage-back" class="quiet" type="button">← 이야기하러 가기</button>
+      </div>
+      <section class="mp-card mp-profile" aria-labelledby="mypage-title">
+        <span id="mp-avatar" class="avatar large-avatar" aria-hidden="true"></span>
+        <div class="mp-profile-text"><h1 id="mypage-title">내 기록</h1><p id="mp-email" class="mp-muted"></p><p id="mp-since" class="mp-muted"></p></div>
+        <button id="logout" class="secondary" type="button">로그아웃</button>
+      </section>
+      <p id="mp-status" class="notice error" role="alert" hidden></p>
+      <section aria-labelledby="mp-summary-title"><h2 id="mp-summary-title" class="sr-only">전체 요약</h2><div id="mp-summary" class="mp-summary"></div></section>
+      <div class="mp-period" role="group" aria-label="통계 기간">
+        <button type="button" data-period="week" aria-pressed="true">최근 1주</button><button type="button" data-period="month" aria-pressed="false">최근 1달</button><button type="button" data-period="year" aria-pressed="false">최근 1년</button><button type="button" data-period="all" aria-pressed="false">전체</button>
+      </div>
+      <section class="mp-card mp-activity-card" aria-labelledby="mp-activity-title">
+        <div class="mp-card-heading"><h2 id="mp-activity-title">사용 횟수</h2><p id="mp-activity-caption" class="mp-meta"></p></div>
+        <div id="mp-activity" class="mp-chart"></div>
+      </section>
+      <div class="mp-grid">
+        <section class="mp-card" aria-labelledby="mp-ranking-title">
+          <div class="mp-card-heading"><h2 id="mp-ranking-title">많이 고른 그림</h2><p id="mp-ranking-caption" class="mp-meta"></p></div>
+          <ol id="mp-ranking" class="mp-ranking"></ol>
+          <button id="mp-ranking-more" class="quiet mp-more" type="button" aria-expanded="false" hidden>10위까지 보기</button>
+        </section>
+        <section class="mp-card" aria-labelledby="mp-pairs-title">
+          <div class="mp-card-heading"><h2 id="mp-pairs-title">자주 이어서 고른 그림</h2></div>
+          <ul id="mp-pairs" class="mp-pairs"></ul>
+        </section>
+      </div>
+      <section class="mp-card" aria-labelledby="mp-history-title">
+        <div class="mp-card-heading"><h2 id="mp-history-title" tabindex="-1">전한 이야기</h2></div>
+        <div id="mp-history" class="mp-history"></div>
+        <button id="mp-history-more" class="quiet mp-more" type="button" hidden>더 보기</button>
+      </section>
+      <section class="mp-card mp-data" aria-labelledby="mp-data-title">
+        <h2 id="mp-data-title">내 데이터</h2>
+        <div class="mp-data-actions"><button id="mp-export" class="secondary" type="button">기록 내려받기</button><button id="mp-delete-all" class="quiet danger" type="button">기록 모두 지우기</button></div>
+        <div id="mp-delete-confirm" class="mp-confirm" hidden><p>저장된 이야기와 맞춤 추천 정보를 모두 지울까요? 되돌릴 수 없어요.</p><button id="mp-delete-yes" class="secondary danger" type="button">모두 지우기</button><button id="mp-delete-no" class="quiet" type="button">취소</button></div>
+        <p id="mp-data-status" class="subtle" role="status"></p>
+      </section>
+    </main>
   </div>
 
   <!-- All symbols dialog -->
@@ -450,12 +489,12 @@
 
     </form>
 
-    <div class="settings-data">
+    <div id="settings-data" class="settings-data">
 
       <h3>내 이야기 기록</h3>
 
       <p class="subtle">
-        확정한 이야기는 이 컴퓨터에 저장되어
+        전한 이야기는 이 기기에 저장되어
         다음 추천에 반영돼요.
       </p>
 
@@ -495,9 +534,7 @@
 
       <div>
         <p class="eyebrow" id="account-eyebrow">온말 계정</p>
-        <h2 id="account-title">
-          로그인하고 이어서 이야기해요
-        </h2>
+        <h2 id="account-title">로그인</h2>
       </div>
 
       <button class="close quiet"
@@ -513,15 +550,9 @@
 
       <ul class="account-benefits">
 
-        <li>
-          다른 기기에서도 내 이야기 기록과 맞춤 추천을
-          이어서 쓸 수 있어요.
-        </li>
-
-        <li>
-          처음 로그인하면 이 기기에서 확정한 이야기도
-          계정으로 함께 옮겨져요.
-        </li>
+        <li>다른 기기에서도 기록과 맞춤 추천이 이어져요.</li>
+        <li>지금까지 이 기기에서 전한 이야기도 함께 옮겨져요.</li>
+        <li>마이페이지에서 많이 쓴 그림과 사용 기록을 볼 수 있어요.</li>
 
       </ul>
 
@@ -555,39 +586,9 @@
       </button>
 
       <p class="subtle account-note">
-        로그인하지 않아도 지금처럼 모든 기능을 그대로 쓸 수 있어요.<br>
-        Google에서는 이름과 이메일만 받고,
-        비밀번호는 저장하지 않아요.
+        로그인하지 않아도 그림 고르기와 전달은 그대로 쓸 수 있어요.<br>
+        Google에서는 이름과 이메일만 받아요.
       </p>
-
-    </div>
-
-    <div id="account-view" hidden>
-
-      <div class="account-card">
-
-        <span id="account-avatar"
-              class="avatar large-avatar"
-              aria-hidden="true">
-        </span>
-
-        <div>
-          <p id="account-name" class="account-name"></p>
-          <p id="account-email" class="account-email"></p>
-        </div>
-
-      </div>
-
-      <p class="subtle">
-        이야기 기록과 맞춤 추천이 이 계정에 저장되고 있어요.
-        로그아웃하면 이 기기에서는 새 사용자로 시작해요.
-      </p>
-
-      <button id="logout"
-              class="secondary full"
-              type="button">
-        로그아웃
-      </button>
 
     </div>
 
@@ -596,43 +597,6 @@
        role="status"
        aria-live="polite">
     </p>
-
-  </dialog>
-
-  <!-- History dialog -->
-  <dialog id="history-dialog" aria-labelledby="history-title">
-
-    <div class="dialog-heading">
-
-      <div>
-        <p class="eyebrow">내가 전한 마음들</p>
-        <h2 id="history-title">지난 이야기</h2>
-      </div>
-
-      <button class="close quiet"
-              data-close="history-dialog"
-              aria-label="지난 이야기 닫기">
-        ✕
-      </button>
-
-    </div>
-
-    <div id="history-list"></div>
-
-    <details>
-
-      <summary>선택 방식별 기록 보기</summary>
-
-      <p class="subtle">
-        확정한 메시지의 평균입니다.
-        메시지마다 작성 난이도가 다를 수 있어요.
-        본 그림 수는 화면에 노출되거나 선택한 카드로 셉니다.
-        작성 시간은 첫 탐색이나 선택부터 전달하기까지예요.
-      </p>
-
-      <div id="stats"></div>
-
-    </details>
 
   </dialog>
 
