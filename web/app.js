@@ -826,16 +826,7 @@ function renderFrequentSentences() {
         }
       }
 
-      if (item.symbols.length > 3) {
-        symbols.append(
-          node(
-            "span",
-            "frequent-symbol-more",
-            `+${item.symbols.length - 3}`
-          )
-        );
-      }
-
+      // Usage is shown only as "n회 사용"; the label lists every symbol.
       const content = node(
         "span",
         "frequent-content"
@@ -1917,6 +1908,14 @@ async function confirmSentence() {
 
     if (revision === state.revision) {
       state.saved = true;
+
+      // Closed before the save finished: clear now, as closing would have.
+      if (
+        state.mode === "adaptive" &&
+        !$("output-dialog").open
+      ) {
+        reset();
+      }
     }
 
     $("save-status").textContent =
@@ -2441,6 +2440,14 @@ function bind() {
     () => {
       if ("speechSynthesis" in window) {
         speechSynthesis.cancel();
+      }
+
+      // A delivered message starts a fresh board, so frequent sentences
+      // are usable right away. Unsaved messages stay for a retry.
+      if (state.mode === "adaptive" && state.saved) {
+        reset();
+
+        if ($("mypage-view").hidden) $("board").focus();
       }
     }
   );

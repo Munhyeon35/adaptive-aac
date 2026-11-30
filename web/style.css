@@ -1571,22 +1571,6 @@ td {
   object-fit: contain;
 }
 
-.frequent-symbol-more {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  min-width: 30px;
-  height: 30px;
-  padding: 0 5px;
-
-  border-radius: 8px;
-  background: var(--soft);
-  color: var(--green);
-  font-size: .75rem;
-  font-weight: 700;
-}
-
 /* Recommendation text and frequency */
 
 .frequent-content {

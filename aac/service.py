@@ -333,9 +333,11 @@ class AacService:
             sentence.strip(),
             mode,
             context,
+            # One click can select several symbols (a frequent sentence),
+            # so clicks may be fewer than symbols but never zero.
             bounded_int(
                 selection_count,
-                len(selected),
+                1,
                 10000
             ),
             bounded_int(

@@ -126,6 +126,21 @@ class APITests(unittest.TestCase):
         self.assertEqual((status, json.loads(content)["error"]), (404, "요청한 주소를 찾을 수 없어요."))
         self.assertEqual(self.http(path="/api/recommend", method="GET")[0], 404)
 
+    def test_one_click_can_confirm_a_frequent_sentence(self):
+        # A frequent sentence selects several symbols with one click, and that one click is what is recorded.
+        message = {"id": str(uuid.uuid4()), "selected": ["eat", "bread"], "sentence": "빵을 먹고 싶어요.",
+                   "selection_count": 1, "elapsed_ms": 900}
+        self.assertEqual(self.http(path="/api/confirm", method="POST", body=message)[0], 200)
+        self.assertEqual(self.service.history(self.profile["id"])["messages"][0]["selection_count"], 1)
+        self.assertEqual(self.service.recommended_sentences(self.profile["id"])["recommendations"][0]["frequency"], 1)
+        # A message still needs at least one click.
+        status = self.http(path="/api/confirm", method="POST", body=dict(message, id=str(uuid.uuid4()), selection_count=0))[0]
+        self.assertEqual(status, 400)
+        with self.assertRaisesRegex(ValueError, "숫자 범위"):
+            self.service.confirm(self.profile["id"], str(uuid.uuid4()), ["eat", "bread"], "빵을 먹고 싶어요.",
+                                 "adaptive", "any", 0, 900)
+        self.assertEqual(len(self.service.history(self.profile["id"])["messages"]), 1)
+
     def test_unexpected_errors_hide_details(self):
         def broken(*_args, **_kwargs):
             raise RuntimeError("secret detail")
