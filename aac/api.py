@@ -13,7 +13,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .auth import SESSION_DAYS, AuthService, LoginFailed, LoginUnavailable
 from .config import ROOT
-from .storage import ProfileNotFound
+from .storage import MessageNotFound, ProfileNotFound
 
 
 MAX_BODY_BYTES = 20000
@@ -78,6 +78,10 @@ class RecommendRequest(BaseModel):
 class SentenceRequest(BaseModel):
     selected: list[StrictStr]
     context: StrictStr = "any"
+
+
+class HistoryDelete(BaseModel):
+    id: StrictStr
 
 
 class ConfirmRequest(BaseModel):
@@ -225,6 +229,10 @@ def create_app(
     @app.exception_handler(ProfileNotFound)
     async def missing_profile(_request, exc):
         return error(401, str(exc))
+
+    @app.exception_handler(MessageNotFound)
+    async def missing_message(_request, exc):
+        return error(404, str(exc))
 
     @app.exception_handler(LoginUnavailable)
     async def login_unavailable(_request, _exc):
@@ -388,10 +396,20 @@ def create_app(
     # History APIs
 
     @app.get("/api/history", tags=["history"])
-    def history(
-        pid: str = Depends(profile_id)
-    ):
-        return service.history(pid)
+    def history(before: Optional[str] = None, limit: int = 100, pid: str = Depends(profile_id)):
+        """Newest first. Pass the previous page's `next_before` as `before` to load older messages."""
+        return service.history(pid, before, limit)
+
+    @app.post("/api/history/delete", tags=["history"])
+    def delete_message(body: HistoryDelete, pid: str = Depends(profile_id)):
+        """Delete one confirmed message; usage weights are recomputed without it."""
+        return service.delete_message(pid, body.id)
+
+    @app.get("/api/mypage", tags=["mypage"])
+    def mypage(period: str = "week", aac_session: str = Cookie(default="")):
+        """Signed-in only. Summary, activity per day or month, symbol ranking, frequent pairs, personalization."""
+        user, pid = auth.require_account(aac_session)
+        return {"user": user, **service.mypage(pid, period)}
 
     @app.post("/api/history/clear", tags=["history"])
     def clear_history(

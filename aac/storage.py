@@ -14,6 +14,10 @@ class ProfileNotFound(LookupError):
     pass
 
 
+class MessageNotFound(LookupError):
+    pass
+
+
 class Store:
     def __init__(self, path):
         self.path = str(path)
@@ -162,33 +166,34 @@ class Store:
 
         return self.profile(profile_id)
 
-    def history(self, profile_id, limit=100):
+    def history(self, profile_id, limit=100, before=None):
+        """Newest first. `before` (an ISO timestamp from a previous page) continues an older page."""
         with self.connect() as db:
-            rows = db.execute(
-                """SELECT * FROM messages
-                   WHERE profile_id=?
-                   ORDER BY created_at DESC
-                   LIMIT ?""",
-                (profile_id, limit)
-            ).fetchall()
+            if before:
+                rows = db.execute("SELECT * FROM messages WHERE profile_id=? AND created_at < ? ORDER BY created_at DESC LIMIT ?",
+                                  (profile_id, before, limit)).fetchall()
+            else:
+                rows = db.execute("SELECT * FROM messages WHERE profile_id=? ORDER BY created_at DESC LIMIT ?",
+                                  (profile_id, limit)).fetchall()
+        return [dict(row, symbols=json.loads(row["symbols"])) for row in rows]
 
-        return [
-            dict(row, symbols=json.loads(row["symbols"]))
-            for row in rows
-        ]
+    def timeline(self, profile_id):
+        """Every confirmed message in time order, only the fields statistics need."""
+        with self.connect() as db:
+            rows = db.execute("SELECT symbols, created_at, elapsed_ms FROM messages WHERE profile_id=? ORDER BY created_at",
+                              (profile_id,)).fetchall()
+        return [dict(row, symbols=json.loads(row["symbols"])) for row in rows]
 
-    def confirm(
-        self,
-        profile_id,
-        message_id,
-        symbols,
-        sentence,
-        mode,
-        context,
-        selection_count,
-        elapsed_ms,
-        cards_seen=None
-    ):
+    def delete_message(self, profile_id, message_id):
+        """Remove one confirmed message and recompute usage weights so it no longer shapes recommendations."""
+        with self.connect() as db:
+            deleted = db.execute("DELETE FROM messages WHERE id=? AND profile_id=?", (message_id, profile_id)).rowcount
+            if not deleted:
+                raise MessageNotFound("이야기를 찾을 수 없어요. 이미 지웠을 수 있어요.")
+            _rebuild_usage(db, profile_id)
+
+    def confirm(self, profile_id, message_id, symbols, sentence, mode, context, selection_count, elapsed_ms,
+                cards_seen=None):
         with self.connect() as db:
             # Prevent duplicate learning data.
             existing = db.execute(
