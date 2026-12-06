@@ -1,70 +1,21 @@
-"""Conservative Korean realization: all selected concepts must remain visible."""
+"""Model-written Korean sentences, validated against the selection; verbatim labels as fallback."""
 
 import re
 
 from .vocabulary import BY_ID
 
 
-def particle(word, consonant, vowel):
-    char = ord(word[-1])
-    has_final = 0xAC00 <= char <= 0xD7A3 and (char - 0xAC00) % 28 != 0
-    return word + (consonant if has_final else vowel)
-
-
 def sentence_options(selected):
+    """Fallback draft: every selected label, verbatim and in order. No grammar is guessed; the
+    model writes natural sentences, and the user edits and confirms either one."""
     if not selected:
         raise ValueError("먼저 그림을 선택해 주세요.")
-    remaining = list(selected)
-    phrases = []
-    negative = "not" in remaining
-    more = "more" in remaining
-    if negative:
-        remaining.remove("not")
-    if more:
-        remaining.remove("more")
-    actions = [i for i in remaining if BY_ID[i]["category"] == "action"]
-    nouns = [i for i in remaining if BY_ID[i]["category"] in {"food", "drink", "place", "object"}]
-    consumed_modifiers = False
-    if len(actions) == 1:
-        action = actions[0]
-        compatible = {"eat": {"food"}, "drink": {"drink"}, "go": {"place"},
-                      "want": {"food", "drink", "object"}}.get(action, set())
-        if nouns and all(BY_ID[i]["category"] in compatible for i in nouns):
-            subject = ", ".join(BY_ID[i]["label"] for i in nouns)
-            subject = subject + "에" if action == "go" else particle(subject, "을", "를")
-            verb = {"eat": "먹고 싶어요", "drink": "마시고 싶어요", "go": "가고 싶어요", "want": "주세요"}[action]
-            if negative:
-                verb = {"eat": "먹고 싶지 않아요", "drink": "마시고 싶지 않아요", "go": "가고 싶지 않아요", "want": "원하지 않아요"}[action]
-            phrases.append(f"{subject} {'더 ' if more else ''}{verb}.")
-            for item in nouns + [action]:
-                remaining.remove(item)
-            consumed_modifiers = True
-        elif not nouns and action in {"eat", "drink", "go", "rest", "play"}:
-            verb = BY_ID[action]["label"]
-            if negative:
-                verb = verb.replace("고 싶어요", "고 싶지 않아요")
-            phrases.append(f"{'더 ' if more else ''}{verb}.")
-            remaining.remove(action)
-            consumed_modifiers = True
-    if "hurt" in remaining and any(i in remaining for i in ("head", "stomach")) and not negative:
-        parts = [i for i in ("head", "stomach") if i in remaining]
-        phrases.append(particle(", ".join(BY_ID[i]["label"] for i in parts), "이", "가") + " 아파요.")
-        for item in parts + ["hurt"]:
-            remaining.remove(item)
-    # Unusual combinations are kept verbatim rather than guessing an intention.
-    phrases.extend(BY_ID[i]["label"] + "." for i in remaining)
-    if not consumed_modifiers:
-        if more:
-            phrases.append("더.")
-        if negative:
-            phrases.append("싫어요 / 안 할래요.")
-    sentence = " ".join(phrases)
-    return [sentence, "저는 " + sentence] if len(phrases) == 1 and consumed_modifiers else [sentence]
+    return [" ".join(BY_ID[i]["label"].rstrip(".") + "." for i in selected)]
 
 
 # Model-written sentences are proposals. They are accepted only when every selected meaning
 # stays visible, negation is neither dropped nor added, and nothing much longer than the
-# selection was invented; otherwise the rule-based sentence above is used.
+# selection was invented; otherwise the verbatim label draft above is used.
 
 NEGATION_IDS = {"not", "no", "stop"}
 # Any of these in an unnegated selection means the model added a negation (conservative: "아니면" counts).
@@ -151,7 +102,7 @@ def validate_sentence(text, selected):
     if text.split()[0].strip(SENTENCE_PUNCTUATION) in LEADING_PARTICLES - label_words:
         raise ValueError("Sentence starts with a dangling particle")
     # "마시고 싶어요. 물을 마시고 싶어요." says one thing twice. Picking both "go" and "go_home" makes
-    # the rule draft repeat too, so only a repeat the draft avoids is rejected.
+    # the verbatim labels repeat too, so only a repeat the labels avoid is rejected.
     if _repeats(text) and not _repeats(sentence_options(selected)[0]):
         raise ValueError("Sentence repeats a clause")
     if not NEGATION_IDS & set(selected):
@@ -166,7 +117,7 @@ def validate_sentence(text, selected):
 
 
 def generate_sentence(selected, provider=None, context="any"):
-    """A grounded model sentence when available, otherwise the rule-based one.
+    """A grounded model sentence when available, otherwise the verbatim label draft.
 
     `provider` may be one provider or several tried in order (cloud, then local). The result is
     only a proposal: the user edits and confirms it before it is spoken or saved.

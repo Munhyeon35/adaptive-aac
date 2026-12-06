@@ -35,7 +35,7 @@ class LocalModelTests(unittest.TestCase):
         self.assertEqual(result["symbols"][0]["id"], "bread")
         self.assertEqual(parse_ids('```json\n{"ids":["bread"]}\n```', ["bread"]), ["bread"])
 
-    def test_invalid_generation_uses_rules(self):
+    def test_invalid_generation_uses_fallback(self):
         for response in ('{"ids":["alien"]}', '{"ids":["bread","bread"]}', 'null', 'not json', '{"ids":[]}'):
             with self.subTest(response=response), patch.object(self.provider, "_generate", return_value=response):
                 self.assertEqual(recommend(["eat"], provider=self.provider)["source"], "fallback")
@@ -58,7 +58,7 @@ class LocalModelTests(unittest.TestCase):
     def test_sentence_stays_deterministic_with_prediction_only_model(self):
         with patch.object(self.provider, "sentence", side_effect=AssertionError("Do not use an untrained task")):
             sentence = generate_sentence(["eat", "bread", "not"], self.provider)
-        self.assertEqual(sentence["sentence"], "빵을 먹고 싶지 않아요.")
+        self.assertEqual(sentence["sentence"], "먹고 싶어요. 빵. 싫어요 / 안 할래요.")
         self.assertEqual(sentence["source"], "local")
 
     def test_sentence_trained_model_writes_validated_sentences(self):
@@ -173,7 +173,7 @@ class TrainingDataTests(unittest.TestCase):
             self.assertEqual(one["tasks"], ["recommend", "sentence"])
             counts = one["sentence_counts"]
             handwritten = sum(c["handwritten"] for c in counts.values())
-            self.assertLessEqual(sum(c["rule"] for c in counts.values()), handwritten)
+            self.assertEqual(sorted(k for c in counts.values() for k in c), ["handwritten"] * 3)
             families, seen = {}, set()
             for split in ("train", "valid", "test"):
                 rows = [json.loads(line) for line in (root / f"one/{split}.jsonl").read_text(encoding="utf-8").splitlines()]

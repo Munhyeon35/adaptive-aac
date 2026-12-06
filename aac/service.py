@@ -285,7 +285,7 @@ class AacService:
 
         context = context_value(context)
 
-        # Cloud only after the profile opts in; then the local model; the rules always answer last.
+        # Cloud only after the profile opts in; then the local model; verbatim labels always answer last.
         providers = [
             self.provider if profile["cloud_enabled"] else None,
             self.local_provider,

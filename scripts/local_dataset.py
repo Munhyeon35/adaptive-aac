@@ -8,7 +8,7 @@ import random
 
 from aac.local_model import local_messages, sentence_messages
 from aac.prediction import model_candidates
-from aac.sentences import sentence_options, validate_sentence
+from aac.sentences import validate_sentence
 from aac.vocabulary import BY_ID, validate_ids
 
 CONTEXTS = ("any", "home", "school", "meal")
@@ -41,8 +41,9 @@ def _labels(symbols):
 
 
 def sentence_records(records, handwritten=()):
-    """Sentence targets: hand-written ones first, then rule sentences where the rules actually
-    composed a phrase (they offer a "저는 ..." variant only then), never verbatim label lists."""
+    """Sentence targets are hand-written only. Rule-generated templates are no longer used, so the
+    model learns from human sentences rather than imitating a grammar engine. `records` is kept for
+    call compatibility."""
     result, seen = [], set()
     for record in handwritten:
         symbols = validate_ids(record["symbols"], allow_empty=False)
@@ -54,26 +55,7 @@ def sentence_records(records, handwritten=()):
             seen.add(key)
             result.append({"symbols": symbols, "context": context,
                            "sentence": validate_sentence(record["sentence"], symbols), "origin": "handwritten"})
-    rule = []
-    for record in records:
-        symbols = validate_ids(record["symbols"], allow_empty=False)
-        context = record.get("context", "any")
-        key = (_labels(symbols), context)
-        options = sentence_options(symbols)
-        if key in seen or len(options) < 2:
-            continue
-        seen.add(key)
-        rule.append({"symbols": symbols, "context": context, "sentence": options[0], "origin": "rule"})
-    # Template records repeat one frame over ~130 Mulberry foods ("○○를 먹고 싶어요"). Uncapped they
-    # outnumber the hand-written targets about 3:1 and the model learns only the frame, so keep at
-    # most as many rule targets as hand-written ones, core-symbol sentences first, the rest spread
-    # evenly over the template list.
-    limit = len(result) if handwritten else len(rule)
-    core = [r for r in rule if not any(i.startswith("mulberry:") for i in r["symbols"])]
-    other = [r for r in rule if r not in core]
-    room = max(0, limit - len(core))
-    step = max(1, len(other) // room) if room else 0
-    return result + core[:limit] + (other[::step][:room] if room else [])
+    return result
 
 
 def build_sentence_examples(records):
@@ -141,8 +123,7 @@ def prepare_splits(input_path, output_dir, seed=42, sentences_path=None):
         for split, split_records in _sentence_splits(targets, seed).items():
             rows = list(build_sentence_examples(split_records))
             outputs[split].extend(rows)
-            sentence_counts[split] = {"handwritten": sum(r["origin"] == "handwritten" for r in split_records),
-                                      "rule": sum(r["origin"] == "rule" for r in split_records)}
+            sentence_counts[split] = {"handwritten": len(split_records)}
         for rows in outputs.values():
             random.Random(seed).shuffle(rows)  # Interleave tasks so training never runs one task in a block.
     output = Path(output_dir)

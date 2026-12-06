@@ -98,7 +98,7 @@ class LocalModelProvider:
     def __init__(self, model_path, adapter_path=None, timeout=None, backend="mlx", device="auto", quantization="none",
                  load_timeout=None, sentence=False):
         # Only a model trained on the sentence task writes sentences; a prediction-only adapter
-        # leaves them to the rules (see `sentence_enabled`).
+        # leaves them to the verbatim label fallback (see `sentence_enabled`).
         self.supports_sentence = bool(sentence)
         if backend not in {"mlx", "transformers"}:
             raise ValueError("Unknown local inference backend")
@@ -241,7 +241,7 @@ class LocalModelProvider:
         return parse_ids(text, candidates, limit)
 
     def sentence(self, selected, options, context="any"):
-        # `options` (rule-based sentences) are not shown to the model; the caller validates the
+        # `options` (the verbatim label draft) are not shown to the model; the caller validates the
         # returned text against `selected` and falls back to options[0].
         return parse_sentence(self._generate(sentence_messages(selected, context), SENTENCE_TOKEN_BUDGET))
 
