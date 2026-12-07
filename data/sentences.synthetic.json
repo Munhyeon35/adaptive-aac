@@ -1981,6 +1981,1266 @@
    ],
    "context": "meal",
    "sentence": "당근은 좋아하지 않아요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "rice"
+   ],
+   "context": "meal",
+   "sentence": "밥 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "bread"
+   ],
+   "context": "meal",
+   "sentence": "빵 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "snack"
+   ],
+   "context": "any",
+   "sentence": "과자 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "apple"
+   ],
+   "context": "any",
+   "sentence": "사과 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "banana"
+   ],
+   "context": "any",
+   "sentence": "바나나 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "noodles"
+   ],
+   "context": "meal",
+   "sentence": "국수 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "soup"
+   ],
+   "context": "meal",
+   "sentence": "국 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "egg"
+   ],
+   "context": "meal",
+   "sentence": "달걀 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "apple",
+    "eat"
+   ],
+   "context": "home",
+   "sentence": "사과를 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "rice",
+    "soup"
+   ],
+   "context": "meal",
+   "sentence": "밥이랑 국 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "bread",
+    "milk"
+   ],
+   "context": "meal",
+   "sentence": "빵이랑 우유 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "mulberry:hamburger"
+   ],
+   "context": "any",
+   "sentence": "햄버거 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "mulberry:curry"
+   ],
+   "context": "meal",
+   "sentence": "카레 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "mulberry:crisps"
+   ],
+   "context": "any",
+   "sentence": "감자칩 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "mulberry:doughnut"
+   ],
+   "context": "any",
+   "sentence": "도넛 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "mulberry:chicken_nuggets"
+   ],
+   "context": "meal",
+   "sentence": "치킨너겟 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "mulberry:cheese_burger"
+   ],
+   "context": "any",
+   "sentence": "치즈버거 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "mulberry:egg_fried"
+   ],
+   "context": "meal",
+   "sentence": "달걀 프라이 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "rice",
+    "not"
+   ],
+   "context": "meal",
+   "sentence": "밥 먹기 싫어요."
+  },
+  {
+   "symbols": [
+    "not",
+    "eat",
+    "egg"
+   ],
+   "context": "meal",
+   "sentence": "달걀은 안 먹을래요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "mulberry:carrot",
+    "not"
+   ],
+   "context": "meal",
+   "sentence": "당근은 먹기 싫어요."
+  },
+  {
+   "symbols": [
+    "not",
+    "eat",
+    "mulberry:broccoli"
+   ],
+   "context": "meal",
+   "sentence": "브로콜리는 안 먹을래요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "more"
+   ],
+   "context": "meal",
+   "sentence": "더 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "snack",
+    "more"
+   ],
+   "context": "any",
+   "sentence": "과자 더 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "more",
+    "bread"
+   ],
+   "context": "meal",
+   "sentence": "빵 더 주세요."
+  },
+  {
+   "symbols": [
+    "drink",
+    "water"
+   ],
+   "context": "any",
+   "sentence": "물 마시고 싶어요."
+  },
+  {
+   "symbols": [
+    "drink",
+    "milk"
+   ],
+   "context": "meal",
+   "sentence": "우유 마시고 싶어요."
+  },
+  {
+   "symbols": [
+    "drink",
+    "juice"
+   ],
+   "context": "any",
+   "sentence": "주스 마시고 싶어요."
+  },
+  {
+   "symbols": [
+    "drink",
+    "tea"
+   ],
+   "context": "home",
+   "sentence": "차 마시고 싶어요."
+  },
+  {
+   "symbols": [
+    "drink",
+    "mulberry:orange_juice"
+   ],
+   "context": "meal",
+   "sentence": "오렌지주스 마시고 싶어요."
+  },
+  {
+   "symbols": [
+    "drink",
+    "mulberry:milkshake"
+   ],
+   "context": "any",
+   "sentence": "밀크셰이크 마시고 싶어요."
+  },
+  {
+   "symbols": [
+    "drink",
+    "mulberry:lemonade"
+   ],
+   "context": "any",
+   "sentence": "레모네이드 마시고 싶어요."
+  },
+  {
+   "symbols": [
+    "drink",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "안 마시고 싶어요."
+  },
+  {
+   "symbols": [
+    "drink",
+    "more",
+    "water"
+   ],
+   "context": "any",
+   "sentence": "물 더 마시고 싶어요."
+  },
+  {
+   "symbols": [
+    "more",
+    "juice"
+   ],
+   "context": "any",
+   "sentence": "주스 더 주세요."
+  },
+  {
+   "symbols": [
+    "drink",
+    "water",
+    "mulberry:straw"
+   ],
+   "context": "meal",
+   "sentence": "빨대로 물 마시고 싶어요."
+  },
+  {
+   "symbols": [
+    "want",
+    "water"
+   ],
+   "context": "any",
+   "sentence": "물 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "milk"
+   ],
+   "context": "meal",
+   "sentence": "우유 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "rice"
+   ],
+   "context": "meal",
+   "sentence": "밥 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "snack"
+   ],
+   "context": "any",
+   "sentence": "과자 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "book"
+   ],
+   "context": "school",
+   "sentence": "책 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "phone"
+   ],
+   "context": "home",
+   "sentence": "휴대폰 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "toy"
+   ],
+   "context": "home",
+   "sentence": "장난감 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:spoon"
+   ],
+   "context": "meal",
+   "sentence": "숟가락 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:fork"
+   ],
+   "context": "meal",
+   "sentence": "포크 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:remote_control"
+   ],
+   "context": "home",
+   "sentence": "리모컨 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:pencil"
+   ],
+   "context": "school",
+   "sentence": "연필 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:cup_non_spill"
+   ],
+   "context": "meal",
+   "sentence": "흘림 방지 컵 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "more",
+    "rice"
+   ],
+   "context": "meal",
+   "sentence": "밥 더 주세요."
+  },
+  {
+   "symbols": [
+    "go",
+    "bathroom"
+   ],
+   "context": "any",
+   "sentence": "화장실에 가고 싶어요."
+  },
+  {
+   "symbols": [
+    "go",
+    "home"
+   ],
+   "context": "any",
+   "sentence": "집에 가고 싶어요."
+  },
+  {
+   "symbols": [
+    "go",
+    "mulberry:play_area"
+   ],
+   "context": "school",
+   "sentence": "놀이 공간에 가고 싶어요."
+  },
+  {
+   "symbols": [
+    "go",
+    "mulberry:sensory_room"
+   ],
+   "context": "school",
+   "sentence": "감각 자극실에 가고 싶어요."
+  },
+  {
+   "symbols": [
+    "go",
+    "mulberry:mountains"
+   ],
+   "context": "any",
+   "sentence": "산에 가고 싶어요."
+  },
+  {
+   "symbols": [
+    "go",
+    "bathroom",
+    "help"
+   ],
+   "context": "any",
+   "sentence": "화장실에 가고 싶어요. 도와주세요."
+  },
+  {
+   "symbols": [
+    "go",
+    "outside",
+    "mulberry:mum_parent"
+   ],
+   "context": "home",
+   "sentence": "엄마, 밖에 가고 싶어요."
+  },
+  {
+   "symbols": [
+    "go",
+    "home",
+    "mulberry:car"
+   ],
+   "context": "any",
+   "sentence": "자동차 타고 집에 가고 싶어요."
+  },
+  {
+   "symbols": [
+    "hurt",
+    "stomach"
+   ],
+   "context": "any",
+   "sentence": "배가 아파요."
+  },
+  {
+   "symbols": [
+    "hurt",
+    "mulberry:teeth"
+   ],
+   "context": "any",
+   "sentence": "치아가 아파요."
+  },
+  {
+   "symbols": [
+    "hurt",
+    "mulberry:back"
+   ],
+   "context": "any",
+   "sentence": "등이 아파요."
+  },
+  {
+   "symbols": [
+    "hurt",
+    "mulberry:throat"
+   ],
+   "context": "any",
+   "sentence": "목구멍이 아파요."
+  },
+  {
+   "symbols": [
+    "hurt",
+    "head",
+    "stomach"
+   ],
+   "context": "any",
+   "sentence": "머리랑 배가 아파요."
+  },
+  {
+   "symbols": [
+    "not",
+    "hurt",
+    "stomach"
+   ],
+   "context": "any",
+   "sentence": "배는 안 아파요."
+  },
+  {
+   "symbols": [
+    "tired",
+    "bed"
+   ],
+   "context": "home",
+   "sentence": "피곤해요. 침대에 가고 싶어요."
+  },
+  {
+   "symbols": [
+    "cold",
+    "mulberry:coat"
+   ],
+   "context": "any",
+   "sentence": "추워요. 외투 주세요."
+  },
+  {
+   "symbols": [
+    "happy",
+    "play"
+   ],
+   "context": "school",
+   "sentence": "기뻐요. 놀고 싶어요."
+  },
+  {
+   "symbols": [
+    "play",
+    "mulberry:lego"
+   ],
+   "context": "home",
+   "sentence": "레고로 놀고 싶어요."
+  },
+  {
+   "symbols": [
+    "play",
+    "more"
+   ],
+   "context": "any",
+   "sentence": "더 놀고 싶어요."
+  },
+  {
+   "symbols": [
+    "play",
+    "mulberry:brother"
+   ],
+   "context": "home",
+   "sentence": "형제랑 놀고 싶어요."
+  },
+  {
+   "symbols": [
+    "play",
+    "mulberry:music"
+   ],
+   "context": "school",
+   "sentence": "음악 하고 놀고 싶어요."
+  },
+  {
+   "symbols": [
+    "rest",
+    "not"
+   ],
+   "context": "school",
+   "sentence": "안 쉬고 싶어요."
+  },
+  {
+   "symbols": [
+    "book",
+    "like"
+   ],
+   "context": "any",
+   "sentence": "책이 좋아요."
+  },
+  {
+   "symbols": [
+    "like",
+    "not",
+    "soup"
+   ],
+   "context": "meal",
+   "sentence": "국은 안 좋아요."
+  },
+  {
+   "symbols": [
+    "no",
+    "thanks"
+   ],
+   "context": "any",
+   "sentence": "아니요, 고마워요."
+  },
+  {
+   "symbols": [
+    "no",
+    "drink"
+   ],
+   "context": "any",
+   "sentence": "아니요, 안 마실래요."
+  },
+  {
+   "symbols": [
+    "help",
+    "mulberry:get_dressed_,_to"
+   ],
+   "context": "home",
+   "sentence": "옷 입기 도와주세요."
+  },
+  {
+   "symbols": [
+    "help",
+    "mulberry:open"
+   ],
+   "context": "any",
+   "sentence": "열기 도와주세요."
+  },
+  {
+   "symbols": [
+    "go_out",
+    "mulberry:now"
+   ],
+   "context": "any",
+   "sentence": "지금 밖에 나가고 싶어요."
+  },
+  {
+   "symbols": [
+    "go_home",
+    "mulberry:now"
+   ],
+   "context": "school",
+   "sentence": "지금 집에 가고 싶어요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "mulberry:lunch_time"
+   ],
+   "context": "school",
+   "sentence": "점심시간이에요. 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "go",
+    "school",
+    "mulberry:tomorrow"
+   ],
+   "context": "home",
+   "sentence": "내일 학교에 가고 싶어요."
+  },
+  {
+   "symbols": [
+    "play",
+    "mulberry:weekend"
+   ],
+   "context": "home",
+   "sentence": "주말에 놀고 싶어요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:coat"
+   ],
+   "context": "any",
+   "sentence": "외투 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:socks"
+   ],
+   "context": "home",
+   "sentence": "양말 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:hat_-_mans"
+   ],
+   "context": "any",
+   "sentence": "남성용 모자 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:gloves"
+   ],
+   "context": "any",
+   "sentence": "장갑 주세요."
+  },
+  {
+   "symbols": [
+    "cold",
+    "mulberry:scarf"
+   ],
+   "context": "any",
+   "sentence": "추워요. 목도리 주세요."
+  },
+  {
+   "symbols": [
+    "hot",
+    "mulberry:t-shirt"
+   ],
+   "context": "home",
+   "sentence": "더워요. 티셔츠 주세요."
+  },
+  {
+   "symbols": [
+    "help",
+    "mulberry:untie_,_to"
+   ],
+   "context": "any",
+   "sentence": "매듭 풀기 도와주세요."
+  },
+  {
+   "symbols": [
+    "help",
+    "mulberry:undress_,_to"
+   ],
+   "context": "home",
+   "sentence": "옷 벗기 도와주세요."
+  },
+  {
+   "symbols": [
+    "not",
+    "mulberry:raincoat"
+   ],
+   "context": "any",
+   "sentence": "비옷은 싫어요."
+  },
+  {
+   "symbols": [
+    "like",
+    "mulberry:trainers"
+   ],
+   "context": "any",
+   "sentence": "운동화가 좋아요."
+  },
+  {
+   "symbols": [
+    "like",
+    "mulberry:bus"
+   ],
+   "context": "any",
+   "sentence": "버스가 좋아요."
+  },
+  {
+   "symbols": [
+    "like",
+    "mulberry:train"
+   ],
+   "context": "any",
+   "sentence": "기차가 좋아요."
+  },
+  {
+   "symbols": [
+    "go",
+    "mulberry:train"
+   ],
+   "context": "any",
+   "sentence": "기차 타고 가고 싶어요."
+  },
+  {
+   "symbols": [
+    "go",
+    "mulberry:taxi"
+   ],
+   "context": "any",
+   "sentence": "택시 타고 가고 싶어요."
+  },
+  {
+   "symbols": [
+    "go_home",
+    "mulberry:bus"
+   ],
+   "context": "school",
+   "sentence": "버스 타고 집에 가고 싶어요."
+  },
+  {
+   "symbols": [
+    "not",
+    "mulberry:car"
+   ],
+   "context": "any",
+   "sentence": "자동차 안 탈래요. 싫어요."
+  },
+  {
+   "symbols": [
+    "like",
+    "mulberry:elephant"
+   ],
+   "context": "any",
+   "sentence": "코끼리가 좋아요."
+  },
+  {
+   "symbols": [
+    "like",
+    "mulberry:dinosaur"
+   ],
+   "context": "any",
+   "sentence": "공룡이 좋아요."
+  },
+  {
+   "symbols": [
+    "help",
+    "mulberry:feed_dog_,_to"
+   ],
+   "context": "home",
+   "sentence": "개 밥 주기 도와주세요."
+  },
+  {
+   "symbols": [
+    "go",
+    "mulberry:walk_dog_,_to"
+   ],
+   "context": "home",
+   "sentence": "개 산책시키러 가고 싶어요."
+  },
+  {
+   "symbols": [
+    "help",
+    "mulberry:shower_1_,_to"
+   ],
+   "context": "home",
+   "sentence": "샤워하기 도와주세요."
+  },
+  {
+   "symbols": [
+    "help",
+    "mulberry:wash_face_,_to"
+   ],
+   "context": "home",
+   "sentence": "세수하기 도와주세요."
+  },
+  {
+   "symbols": [
+    "not",
+    "mulberry:bathe_,_to"
+   ],
+   "context": "home",
+   "sentence": "목욕하기 싫어요."
+  },
+  {
+   "symbols": [
+    "go",
+    "mulberry:disabled_toilet"
+   ],
+   "context": "any",
+   "sentence": "장애인 화장실에 가고 싶어요."
+  },
+  {
+   "symbols": [
+    "help",
+    "mulberry:need_toilet"
+   ],
+   "context": "school",
+   "sentence": "화장실 가고 싶어요. 도와주세요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "mulberry:breakfast_time"
+   ],
+   "context": "home",
+   "sentence": "아침 식사 시간이에요. 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "play",
+    "mulberry:break_time_1"
+   ],
+   "context": "school",
+   "sentence": "쉬는 시간에 놀고 싶어요."
+  },
+  {
+   "symbols": [
+    "go_out",
+    "mulberry:afternoon"
+   ],
+   "context": "any",
+   "sentence": "오후에 밖에 나가고 싶어요."
+  },
+  {
+   "symbols": [
+    "rest",
+    "mulberry:night"
+   ],
+   "context": "home",
+   "sentence": "밤에는 쉬고 싶어요."
+  },
+  {
+   "symbols": [
+    "go",
+    "mulberry:shop",
+    "mulberry:today"
+   ],
+   "context": "any",
+   "sentence": "오늘 가게에 가고 싶어요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "mulberry:cake",
+    "mulberry:tomorrow"
+   ],
+   "context": "home",
+   "sentence": "내일 케이크 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "mulberry:hello",
+    "mulberry:teacher_1a"
+   ],
+   "context": "school",
+   "sentence": "선생님, 안녕하세요."
+  },
+  {
+   "symbols": [
+    "mulberry:hello",
+    "mulberry:grandfather"
+   ],
+   "context": "home",
+   "sentence": "할아버지, 안녕하세요."
+  },
+  {
+   "symbols": [
+    "play",
+    "mulberry:sister"
+   ],
+   "context": "home",
+   "sentence": "자매랑 놀고 싶어요."
+  },
+  {
+   "symbols": [
+    "go",
+    "mulberry:grandparents"
+   ],
+   "context": "any",
+   "sentence": "조부모님 댁에 가고 싶어요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "mulberry:family"
+   ],
+   "context": "meal",
+   "sentence": "가족이랑 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "like",
+    "mulberry:baby"
+   ],
+   "context": "home",
+   "sentence": "아기가 좋아요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:pencil_case"
+   ],
+   "context": "school",
+   "sentence": "필통 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:paper"
+   ],
+   "context": "school",
+   "sentence": "종이 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:crayon"
+   ],
+   "context": "school",
+   "sentence": "크레용 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:computer_1"
+   ],
+   "context": "school",
+   "sentence": "컴퓨터 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:school_bag"
+   ],
+   "context": "school",
+   "sentence": "책가방 주세요."
+  },
+  {
+   "symbols": [
+    "not",
+    "mulberry:PE"
+   ],
+   "context": "school",
+   "sentence": "체육은 싫어요."
+  },
+  {
+   "symbols": [
+    "go",
+    "mulberry:IT_room"
+   ],
+   "context": "school",
+   "sentence": "컴퓨터실에 가고 싶어요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:communication_book"
+   ],
+   "context": "any",
+   "sentence": "의사소통 책 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:wheelchair"
+   ],
+   "context": "any",
+   "sentence": "휠체어 주세요."
+  },
+  {
+   "symbols": [
+    "hurt",
+    "mulberry:headache"
+   ],
+   "context": "any",
+   "sentence": "두통이 있어서 아파요."
+  },
+  {
+   "symbols": [
+    "hurt",
+    "mulberry:toothache"
+   ],
+   "context": "any",
+   "sentence": "치통이 있어서 아파요."
+  },
+  {
+   "symbols": [
+    "help",
+    "mulberry:cut"
+   ],
+   "context": "any",
+   "sentence": "상처가 났어요. 도와주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:thermometer"
+   ],
+   "context": "home",
+   "sentence": "체온계 주세요."
+  },
+  {
+   "symbols": [
+    "hot",
+    "mulberry:thermometer"
+   ],
+   "context": "home",
+   "sentence": "더워요. 체온계 주세요."
+  },
+  {
+   "symbols": [
+    "hurt",
+    "mulberry:itch"
+   ],
+   "context": "any",
+   "sentence": "가려움이 있어서 아파요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:eye_drops"
+   ],
+   "context": "any",
+   "sentence": "안약 주세요."
+  },
+  {
+   "symbols": [
+    "drink",
+    "mulberry:coffee"
+   ],
+   "context": "home",
+   "sentence": "커피 마시고 싶어요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:bowl"
+   ],
+   "context": "meal",
+   "sentence": "그릇 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:plate"
+   ],
+   "context": "meal",
+   "sentence": "접시 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "water",
+    "mulberry:cup_non_spill"
+   ],
+   "context": "meal",
+   "sentence": "흘림 방지 컵에 물 주세요."
+  },
+  {
+   "symbols": [
+    "help",
+    "mulberry:cook_,_to"
+   ],
+   "context": "home",
+   "sentence": "요리하기 도와주세요."
+  },
+  {
+   "symbols": [
+    "like",
+    "mulberry:cook_,_to"
+   ],
+   "context": "home",
+   "sentence": "요리하기가 좋아요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "mulberry:apricot"
+   ],
+   "context": "any",
+   "sentence": "살구 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "mulberry:cherry"
+   ],
+   "context": "any",
+   "sentence": "체리 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "mulberry:cheese_on_toast_,_melted"
+   ],
+   "context": "meal",
+   "sentence": "치즈 토스트 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "mulberry:ham"
+   ],
+   "context": "meal",
+   "sentence": "햄 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "not",
+    "mulberry:cabbage"
+   ],
+   "context": "meal",
+   "sentence": "양배추는 싫어요."
+  },
+  {
+   "symbols": [
+    "more",
+    "mulberry:biscuits"
+   ],
+   "context": "any",
+   "sentence": "비스킷 더 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:chewing_gum"
+   ],
+   "context": "any",
+   "sentence": "껌 주세요."
+  },
+  {
+   "symbols": [
+    "play",
+    "mulberry:bubbles_blow"
+   ],
+   "context": "any",
+   "sentence": "비눗방울 불기 하고 놀고 싶어요."
+  },
+  {
+   "symbols": [
+    "play",
+    "mulberry:drum"
+   ],
+   "context": "school",
+   "sentence": "북 치면서 놀고 싶어요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:playstation"
+   ],
+   "context": "home",
+   "sentence": "게임기 주세요."
+  },
+  {
+   "symbols": [
+    "go",
+    "mulberry:sand_pit"
+   ],
+   "context": "school",
+   "sentence": "모래놀이장에 가고 싶어요."
+  },
+  {
+   "symbols": [
+    "play",
+    "mulberry:see_saw"
+   ],
+   "context": "school",
+   "sentence": "시소 타고 놀고 싶어요."
+  },
+  {
+   "symbols": [
+    "like",
+    "mulberry:roller_coaster"
+   ],
+   "context": "any",
+   "sentence": "롤러코스터가 좋아요."
+  },
+  {
+   "symbols": [
+    "rest",
+    "mulberry:chair"
+   ],
+   "context": "any",
+   "sentence": "의자에서 쉬고 싶어요."
   }
  ]
 }
