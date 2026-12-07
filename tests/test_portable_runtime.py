@@ -92,11 +92,13 @@ for line in sys.stdin:
         with self.spawn(code):
             first_pid = None
             for _ in range(2):
+                self.provider._cache.clear()  # Reach the worker each time, not the response cache.
                 self.assertEqual(recommend([], provider=self.provider)["source"], "local_llm")
                 if first_pid is None:
                     first_pid = self.provider._process.pid
                 self.assertEqual(self.provider._process.pid, first_pid)
             self.provider.close()
+            self.provider._cache.clear()
             self.assertEqual(recommend([], provider=self.provider)["source"], "local_llm")
             self.assertNotEqual(self.provider._process.pid, first_pid)
 

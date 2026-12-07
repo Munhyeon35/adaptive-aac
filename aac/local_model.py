@@ -1,6 +1,7 @@
 """Local inference in a bounded worker, using portable pipe I/O on every OS."""
 
 import atexit
+from collections import OrderedDict
 import json
 import os
 from pathlib import Path
@@ -88,6 +89,18 @@ class WorkerGenerationError(ValueError):
     """One request failed inside a healthy worker; the loaded model is kept."""
 
 
+# Greedy decoding makes a prompt's output fixed for a loaded model, so repeated requests (the
+# same daily message, the same screen again) are answered from memory instead of the CPU model.
+# In-process only: nothing is written to disk, and it is lost when the server stops.
+RESPONSE_CACHE_SIZE = 256
+
+# Waiting for a busy worker. Recommendations refresh on every tap, so a busy model falls back to
+# the board after 1 s. A sentence is an explicit request, so it waits for the running
+# recommendation (about 4 s on CPU) instead of returning the verbatim draft; 10 s stays inside the
+# browser's 12 s limit for non-recommendation requests.
+RECOMMEND_LOCK_WAIT = 1
+SENTENCE_LOCK_WAIT = 10
+
 WORKER_LOG = ROOT / "var/logs/local-worker.log"
 WORKER_LOG_LIMIT = 1_000_000
 
@@ -121,6 +134,8 @@ class LocalModelProvider:
         self._log = None
         self._lock = threading.Lock()
         self._retry_at = 0
+        self._cache = OrderedDict()
+        self._cache_lock = threading.Lock()
         atexit.register(self.close)
 
     def _open_log(self):
@@ -212,10 +227,23 @@ class LocalModelProvider:
             log.close()
         self._responses = None
 
-    def _generate(self, messages, max_tokens=96):
+    def _generate(self, messages, max_tokens=96, wait=RECOMMEND_LOCK_WAIT):
+        key = json.dumps([messages, max_tokens], ensure_ascii=False, sort_keys=True)
+        with self._cache_lock:
+            if key in self._cache:
+                self._cache.move_to_end(key)
+                return self._cache[key]
+        text = self._request(messages, max_tokens, wait)
+        with self._cache_lock:
+            self._cache[key] = text
+            while len(self._cache) > RESPONSE_CACHE_SIZE:
+                self._cache.popitem(last=False)
+        return text
+
+    def _request(self, messages, max_tokens, wait=RECOMMEND_LOCK_WAIT):
         if time.monotonic() < self._retry_at:
             raise OSError("Local model is cooling down after an error")
-        if not self._lock.acquire(timeout=1):
+        if not self._lock.acquire(timeout=wait):
             raise TimeoutError("Local model busy")
         try:
             self._start()
@@ -243,7 +271,8 @@ class LocalModelProvider:
     def sentence(self, selected, options, context="any"):
         # `options` (the verbatim label draft) are not shown to the model; the caller validates the
         # returned text against `selected` and falls back to options[0].
-        return parse_sentence(self._generate(sentence_messages(selected, context), SENTENCE_TOKEN_BUDGET))
+        return parse_sentence(self._generate(sentence_messages(selected, context), SENTENCE_TOKEN_BUDGET,
+                                             SENTENCE_LOCK_WAIT))
 
 
 class LocalMLXProvider(LocalModelProvider):

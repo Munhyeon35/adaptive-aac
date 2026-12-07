@@ -21,18 +21,31 @@ def resolve_device(requested="auto"):
     return ("cuda" if cuda else "cpu") if requested == "auto" else requested
 
 
+# CPU threads. Measured on a 12-thread hybrid laptop CPU (i5-1235U), 8 beat 4, 6 and 12 for both
+# the long recommendation prefill and sentence decoding; AAC_TORCH_THREADS overrides it.
+DEFAULT_THREADS = 8
+
+
+def cpu_threads():
+    try:
+        requested = int(os.environ.get("AAC_TORCH_THREADS", "0"))
+    except ValueError:
+        requested = 0
+    return max(1, min(requested or DEFAULT_THREADS, os.cpu_count() or 1))
+
+
 def load_model(path, adapter=None, device="auto", quantization="none"):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
     device = resolve_device(device)
-    torch.set_num_threads(min(4, os.cpu_count() or 1))
+    torch.set_num_threads(cpu_threads())
     if quantization not in {"none", "4bit"}:
         raise ValueError("Unknown quantization")
     if quantization == "4bit" and device != "cuda":
         raise ValueError("This 4-bit configuration requires CUDA; set up a CPU LoRA model on this computer.")
     dtype = torch.float32 if device == "cpu" else (torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16)
     kwargs = {"local_files_only": True, "trust_remote_code": False, "use_safetensors": True,
-              "torch_dtype": dtype, "attn_implementation": "eager"}
+              "torch_dtype": dtype, "attn_implementation": "sdpa"}
     if quantization == "4bit":
         kwargs.update(device_map={"": 0}, quantization_config=BitsAndBytesConfig(
             load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True,
@@ -46,6 +59,11 @@ def load_model(path, adapter=None, device="auto", quantization="none"):
     if adapter:
         from peft import PeftModel
         model = PeftModel.from_pretrained(model, str(adapter), local_files_only=True, is_trainable=False)
+        if quantization == "none":
+            # Inference only: folding the LoRA deltas into the base weights removes the extra
+            # low-rank matmuls on every adapted layer, with the same greedy outputs. 4-bit weights
+            # are left unmerged because merging into NF4 would round the adapter away.
+            model = model.merge_and_unload()
     model.eval()
     return model, tokenizer
 

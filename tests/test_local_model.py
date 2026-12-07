@@ -108,6 +108,44 @@ class LocalModelTests(unittest.TestCase):
         self.assertTrue(process.killed)
         self.assertIsNone(self.provider._process)
 
+    def test_identical_requests_reuse_the_greedy_output_and_errors_are_not_cached(self):
+        messages = [{"role": "user", "content": "a"}]
+        with patch.object(self.provider, "_request", return_value='{"ids":["bread"]}') as request:
+            self.assertEqual(self.provider._generate(messages, 96), '{"ids":["bread"]}')
+            self.assertEqual(self.provider._generate(messages, 96), '{"ids":["bread"]}')
+            self.assertEqual(request.call_count, 1)
+            self.provider._generate([{"role": "user", "content": "b"}], 96)
+            self.provider._generate(messages, 64)
+            self.assertEqual(request.call_count, 3)
+        with patch.object(self.provider, "_request", side_effect=TimeoutError("busy")) as request:
+            for _ in range(2):
+                with self.assertRaises(TimeoutError):
+                    self.provider._generate([{"role": "user", "content": "c"}], 96)
+            self.assertEqual(request.call_count, 2)
+
+    def test_sentence_waits_for_a_running_recommendation_but_recommend_does_not(self):
+        import threading
+        self.provider._lock.acquire()
+        threading.Timer(1.5, self.provider._lock.release).start()
+        messages = [{"role": "user", "content": "busy"}]
+        with self.assertRaises(TimeoutError):
+            self.provider._request(messages, 96)  # recommend: 1 s, then the board fallback
+        with patch.object(self.provider, "_start"), \
+                patch("aac.local_model.SENTENCE_LOCK_WAIT", 5):
+            self.provider._process = type("P", (), {"stdin": BytesIO(), "stdout": BytesIO(), "poll": lambda self: 0,
+                                                    "wait": lambda self: 0})()
+            self.provider._responses = queue.Queue()
+            self.provider._responses.put(b'{"text": "{\\"sentence\\":\\"ok\\"}"}\n')
+            self.assertEqual(self.provider._request(messages, 64, 5), '{"sentence":"ok"}')
+
+    def test_response_cache_is_bounded(self):
+        with patch("aac.local_model.RESPONSE_CACHE_SIZE", 2), \
+                patch.object(self.provider, "_request", return_value="x") as request:
+            for content in ("a", "b", "c", "a"):
+                self.provider._generate([{"role": "user", "content": content}], 96)
+            self.assertEqual(len(self.provider._cache), 2)
+            self.assertEqual(request.call_count, 4)  # "a" was evicted by "c"
+
     def test_missing_weights_cannot_be_configured(self):
         with self.assertRaises(ValueError):
             LocalMLXProvider(self.path / "missing")
