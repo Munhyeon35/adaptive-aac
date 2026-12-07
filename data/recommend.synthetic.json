@@ -1,0 +1,4390 @@
+{
+ "kind": "synthetic-handwritten-recommend-sequences",
+ "notice": "Hand-written synthetic symbol sequences for development training. No real-user records; not clinical or independent efficacy evidence.",
+ "records": [
+  {
+   "symbols": [
+    "mulberry:parents",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "want"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "go_home"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "eat"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "play"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "hurt"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "thanks"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "mulberry:hello"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "mulberry:where"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "want",
+    "water"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "go",
+    "bathroom"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "hungry"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "tired",
+    "rest"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "hurt",
+    "stomach"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "like"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "thanks"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "play",
+    "outside"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "mulberry:hello"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "sad"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "go_home"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "mulberry:where"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "eat",
+    "snack"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "cold",
+    "blanket"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "play",
+    "toy"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "go_out"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "want",
+    "book"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "thanks"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "hurt",
+    "head"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "mulberry:hello"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "happy"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "drink",
+    "juice"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "mulberry:where"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "stop"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:grandmother",
+    "mulberry:hello"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:grandmother",
+    "thanks"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:grandmother",
+    "like"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:grandmother",
+    "eat"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:grandfather",
+    "mulberry:hello"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:grandfather",
+    "play"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:grandfather",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:brother",
+    "play",
+    "toy"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:brother",
+    "not"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:brother",
+    "stop"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:sister",
+    "play"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:sister",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:baby",
+    "sad"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:baby",
+    "bed"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:teacher_1a",
+    "help"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "mulberry:teacher_1a",
+    "bathroom"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "mulberry:teacher_1a",
+    "go",
+    "bathroom"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "mulberry:teacher_1a",
+    "hurt"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "mulberry:teacher_1a",
+    "thirsty",
+    "water"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "mulberry:teacher_1a",
+    "mulberry:finish"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "mulberry:teacher_1a",
+    "mulberry:hello"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "mulberry:teacher_1a",
+    "thanks"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "mulberry:teacher_1a",
+    "not"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "mulberry:teacher_1a",
+    "want",
+    "book"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "mulberry:teacher_1a",
+    "tired",
+    "rest"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "mulberry:teacher_1a",
+    "go_home"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "mulberry:teacher_1a",
+    "mulberry:what"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "mulberry:teacher_1a",
+    "play",
+    "outside"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "mulberry:teacher_1a",
+    "hot",
+    "fan"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "mulberry:nurse_1a",
+    "hurt",
+    "head"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "mulberry:nurse_1a",
+    "mulberry:headache"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "mulberry:nurse_1a",
+    "help"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "mulberry:care_assistant_1a",
+    "help"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "mulberry:care_assistant_1a",
+    "bathroom"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "mulberry:care_assistant_1a",
+    "mulberry:wheelchair"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "mulberry:brush_teeth_,_to"
+   ],
+   "context": "home"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "mulberry:shower_1_,_to"
+   ],
+   "context": "home"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "mulberry:get_dressed_,_to"
+   ],
+   "context": "home"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "mulberry:cook_,_to"
+   ],
+   "context": "home"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "bed"
+   ],
+   "context": "home"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "mulberry:music"
+   ],
+   "context": "home"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "mulberry:ball"
+   ],
+   "context": "home"
+  },
+  {
+   "symbols": [
+    "mulberry:doctor_1a",
+    "hurt",
+    "stomach"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:doctor_1a",
+    "mulberry:medicine"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hurt",
+    "go",
+    "hospital"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:doctor_1a",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hungry",
+    "eat",
+    "rice"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hungry",
+    "eat",
+    "bread"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hungry",
+    "want",
+    "snack"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hungry",
+    "mulberry:mum_parent"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hungry",
+    "eat",
+    "more"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "thirsty",
+    "drink",
+    "water"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "thirsty",
+    "drink",
+    "milk"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "thirsty",
+    "want",
+    "juice"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "thirsty",
+    "water",
+    "more"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "tired",
+    "rest"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "tired",
+    "bed"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "tired",
+    "go_home"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "tired",
+    "stop"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hurt",
+    "head"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hurt",
+    "stomach"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hurt",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hurt",
+    "mulberry:mum_parent"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hurt",
+    "mulberry:teacher_1a"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hurt",
+    "mulberry:medicine"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hurt",
+    "head",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hurt",
+    "stomach",
+    "mulberry:doctor_1a"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:headache",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:toothache",
+    "hurt"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "sad",
+    "mulberry:mum_parent"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "sad",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "sad",
+    "go_home"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "sad",
+    "mulberry:dad_parent"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "happy",
+    "play"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "happy",
+    "like"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "happy",
+    "thanks"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "happy",
+    "mulberry:music"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hot",
+    "fan"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hot",
+    "drink",
+    "water"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hot",
+    "go_out"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hot",
+    "want",
+    "mulberry:ice_cream"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hot",
+    "not"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "cold",
+    "blanket"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "cold",
+    "go_home"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "cold",
+    "mulberry:put_on_coat_,_to"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "cold",
+    "drink",
+    "tea"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:itch",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:loud",
+    "stop"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:loud",
+    "not",
+    "like"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "eat",
+    "rice"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "bread",
+    "more"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "noodles"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "soup"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "egg"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "apple"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "banana"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "mulberry:cake"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "mulberry:biscuits"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "mulberry:carrot",
+    "not"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "snack",
+    "more"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "not"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "mulberry:finish"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "drink",
+    "water"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "drink",
+    "milk",
+    "more"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "drink",
+    "juice"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "drink",
+    "tea"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "drink",
+    "mulberry:orange_juice"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "drink",
+    "mulberry:hot_chocolate"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "drink",
+    "not"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "drink",
+    "mulberry:enough"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "rice",
+    "more"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "soup",
+    "not"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "water",
+    "more"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "milk",
+    "not",
+    "like"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "apple",
+    "like"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "mulberry:carrot",
+    "not",
+    "like"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "want",
+    "rice"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "want",
+    "water"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:spoon"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "want",
+    "more"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "mulberry:finish",
+    "thanks"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "go",
+    "bathroom"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "home"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "outside"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "school"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "hospital"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "mulberry:shop"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "mulberry:beach"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "mulberry:car"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "mulberry:bus"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "bed"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "not"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "outside",
+    "play"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "home",
+    "rest"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "mulberry:now"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go_home",
+    "mulberry:now"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go_home",
+    "mulberry:mum_parent"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go_home",
+    "not"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go_out",
+    "play"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go_out",
+    "mulberry:swing"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go_out",
+    "mulberry:ball"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go_out",
+    "not"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go_out",
+    "cold"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "toy"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "book"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "phone"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "blanket"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "tissue"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "fan"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:music"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:computer_1"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:teddy_bear"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:lego"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:ball"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:balloon"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "not"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "more"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:crayon"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:doll"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "play",
+    "toy"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "play",
+    "outside"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "play",
+    "mulberry:ball"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "play",
+    "mulberry:lego"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "play",
+    "mulberry:swing"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "play",
+    "mulberry:slide"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "play",
+    "mulberry:bubbles_blow"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "play",
+    "mulberry:drum"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "play",
+    "mulberry:computer_1"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "play",
+    "more"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "play",
+    "mulberry:finish"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "play",
+    "not"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "play",
+    "mulberry:mum_parent"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "play",
+    "mulberry:dad_parent"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "play",
+    "mulberry:brother"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "rest",
+    "bed"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "rest",
+    "mulberry:music"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "rest",
+    "mulberry:now"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "rest",
+    "not"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "help",
+    "mulberry:wash_hands_,_to"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "help",
+    "mulberry:get_dressed_,_to"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "help",
+    "mulberry:put_on_coat_,_to"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "help",
+    "bathroom"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "help",
+    "thanks"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "toy",
+    "like"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "toy",
+    "want"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "toy",
+    "not"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "book",
+    "like"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "book",
+    "want"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:music",
+    "like"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:music",
+    "stop"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dog",
+    "like"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:cat",
+    "like"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dog",
+    "not",
+    "like"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:ice_cream",
+    "want"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:ice_cream",
+    "like"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "phone",
+    "want"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "phone",
+    "not"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "fan",
+    "want"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "fan",
+    "stop"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "blanket",
+    "want"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:teddy_bear",
+    "want"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "like",
+    "mulberry:music"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "like",
+    "toy"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "like",
+    "mulberry:dog"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "like",
+    "mulberry:mum_parent"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "like",
+    "play"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "not",
+    "like"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "not",
+    "want"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "not",
+    "eat"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "not",
+    "go"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "not",
+    "school"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "not",
+    "bed"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "not",
+    "mulberry:shower_1_,_to"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "not",
+    "stop"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "not",
+    "more"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:now",
+    "eat"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:now",
+    "go_home"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:now",
+    "bathroom"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:now",
+    "play"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:now",
+    "rest"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:now",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:today",
+    "school"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:today",
+    "go_out"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:today",
+    "play"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:tomorrow",
+    "school"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:tomorrow",
+    "go_out"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:tomorrow",
+    "mulberry:grandmother"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:morning",
+    "eat"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:night",
+    "bed"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:night",
+    "mulberry:brush_teeth_,_to"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:after",
+    "play"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:after",
+    "eat"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:finish",
+    "go_home"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:finish",
+    "play"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:finish",
+    "thanks"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:enough",
+    "stop"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:enough",
+    "thanks"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:where",
+    "mulberry:mum_parent"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:where",
+    "mulberry:dad_parent"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:where",
+    "toy"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:where",
+    "bathroom"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:where",
+    "phone"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:what",
+    "eat"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:what",
+    "play"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:who",
+    "mulberry:teacher_1a"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:when",
+    "go_home"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:when",
+    "eat"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:when",
+    "play"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:why",
+    "not"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:hello",
+    "mulberry:mum_parent"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:hello",
+    "mulberry:teacher_1a"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:hello",
+    "mulberry:grandmother"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:hello",
+    "play"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "thanks",
+    "mulberry:mum_parent"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "thanks",
+    "mulberry:teacher_1a"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "thanks",
+    "mulberry:dad_parent"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "yes",
+    "want"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "yes",
+    "more"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "yes",
+    "like"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "yes",
+    "go"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "no",
+    "not"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "no",
+    "stop"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "no",
+    "more"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "stop",
+    "mulberry:finish"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "stop",
+    "not",
+    "like"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "yes",
+    "thanks"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "no",
+    "want"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "help",
+    "mulberry:now"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "help",
+    "mulberry:mum_parent"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:brush_teeth_,_to",
+    "mulberry:now"
+   ],
+   "context": "home"
+  },
+  {
+   "symbols": [
+    "mulberry:shower_1_,_to",
+    "not"
+   ],
+   "context": "home"
+  },
+  {
+   "symbols": [
+    "mulberry:shower_1_,_to",
+    "mulberry:finish"
+   ],
+   "context": "home"
+  },
+  {
+   "symbols": [
+    "mulberry:wash_hands_,_to",
+    "eat"
+   ],
+   "context": "home"
+  },
+  {
+   "symbols": [
+    "mulberry:get_dressed_,_to",
+    "help"
+   ],
+   "context": "home"
+  },
+  {
+   "symbols": [
+    "mulberry:put_on_coat_,_to",
+    "go_out"
+   ],
+   "context": "home"
+  },
+  {
+   "symbols": [
+    "bathroom",
+    "mulberry:need_toilet"
+   ],
+   "context": "home"
+  },
+  {
+   "symbols": [
+    "mulberry:need_toilet",
+    "help"
+   ],
+   "context": "home"
+  },
+  {
+   "symbols": [
+    "mulberry:need_toilet",
+    "go",
+    "bathroom"
+   ],
+   "context": "home"
+  },
+  {
+   "symbols": [
+    "bed",
+    "mulberry:now"
+   ],
+   "context": "home"
+  },
+  {
+   "symbols": [
+    "bed",
+    "not"
+   ],
+   "context": "home"
+  },
+  {
+   "symbols": [
+    "mulberry:cook_,_to",
+    "mulberry:mum_parent"
+   ],
+   "context": "home"
+  },
+  {
+   "symbols": [
+    "eat",
+    "mulberry:after",
+    "mulberry:brush_teeth_,_to"
+   ],
+   "context": "home"
+  },
+  {
+   "symbols": [
+    "school",
+    "go"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "school",
+    "not",
+    "like"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "school",
+    "like"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "school",
+    "mulberry:finish",
+    "go_home"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "book",
+    "want"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "mulberry:music_class",
+    "like"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "mulberry:crayon",
+    "want"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "play",
+    "outside",
+    "mulberry:ball"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "mulberry:break_time_1",
+    "play"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "mulberry:break_time_1",
+    "eat",
+    "snack"
+   ],
+   "context": "school"
+  },
+  {
+   "symbols": [
+    "eat",
+    "rice"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "eat",
+    "rice"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "eat",
+    "rice"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "eat",
+    "rice"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "eat",
+    "bread"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "eat",
+    "bread"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "eat",
+    "bread"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "eat",
+    "snack"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "eat",
+    "snack"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "eat",
+    "snack"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "eat",
+    "noodles"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "eat",
+    "noodles"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "eat",
+    "soup"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "eat",
+    "soup"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "eat",
+    "egg"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "eat",
+    "egg"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "eat",
+    "apple"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "eat",
+    "apple"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "eat",
+    "banana"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "eat",
+    "banana"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "drink",
+    "water"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "drink",
+    "water"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "drink",
+    "water"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "drink",
+    "water"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "drink",
+    "milk"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "drink",
+    "milk"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "drink",
+    "milk"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "drink",
+    "juice"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "drink",
+    "juice"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "drink",
+    "juice"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "drink",
+    "tea"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "drink",
+    "tea"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hungry",
+    "eat"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hungry",
+    "eat"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hungry",
+    "eat"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hungry",
+    "eat"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hungry",
+    "snack"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hungry",
+    "snack"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hungry",
+    "rice"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hungry",
+    "rice"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hungry",
+    "bread"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "thirsty",
+    "drink"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "thirsty",
+    "drink"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "thirsty",
+    "drink"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "thirsty",
+    "drink"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "thirsty",
+    "water"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "thirsty",
+    "water"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "thirsty",
+    "water"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "thirsty",
+    "juice"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "thirsty",
+    "juice"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "thirsty",
+    "milk"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "rice"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "rice"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "snack"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "snack"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "water"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "water"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "juice"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "juice"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "milk"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "bread"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "eat",
+    "rice"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "rice"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "rice"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "rice"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "bread"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "bread"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "bread"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "snack"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "snack"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "snack"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "noodles"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "noodles"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "soup"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "soup"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "egg"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "egg"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "apple"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "apple"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "banana"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "eat",
+    "banana"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "drink",
+    "water"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "drink",
+    "water"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "drink",
+    "water"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "drink",
+    "water"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "drink",
+    "milk"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "drink",
+    "milk"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "drink",
+    "milk"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "drink",
+    "juice"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "drink",
+    "juice"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "drink",
+    "juice"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "drink",
+    "tea"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "drink",
+    "tea"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "hungry",
+    "eat"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "hungry",
+    "eat"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "hungry",
+    "eat"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "hungry",
+    "eat"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "hungry",
+    "snack"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "hungry",
+    "snack"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "hungry",
+    "rice"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "hungry",
+    "rice"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "hungry",
+    "bread"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "thirsty",
+    "drink"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "thirsty",
+    "drink"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "thirsty",
+    "drink"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "thirsty",
+    "drink"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "thirsty",
+    "water"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "thirsty",
+    "water"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "thirsty",
+    "water"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "thirsty",
+    "juice"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "thirsty",
+    "juice"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "thirsty",
+    "milk"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "want",
+    "rice"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "want",
+    "rice"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "want",
+    "snack"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "want",
+    "snack"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "want",
+    "water"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "want",
+    "water"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "want",
+    "juice"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "want",
+    "juice"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "want",
+    "milk"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "want",
+    "bread"
+   ],
+   "context": "meal"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "want"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "want"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "want"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "eat"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "eat"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "hungry"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "hungry"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "play"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "play"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "go_home"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "go_home"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "hurt"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "hurt"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "drink"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "bathroom"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "thirsty"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "tired"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "like"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "want",
+    "water"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "want",
+    "water"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "want",
+    "snack"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "want",
+    "snack"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "want",
+    "toy"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "help",
+    "bathroom"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "eat",
+    "rice"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "play",
+    "toy"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "want"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "want"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "want"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "eat"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "eat"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "hungry"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "hungry"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "play"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "play"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "go_home"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "go_home"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "hurt"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "hurt"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "drink"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "bathroom"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "thirsty"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "tired"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "like"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "want",
+    "water"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "want",
+    "water"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "want",
+    "snack"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "want",
+    "snack"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "want",
+    "toy"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "help",
+    "bathroom"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "eat",
+    "rice"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "play",
+    "toy"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "want"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "want"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "want"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "eat"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "eat"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "hungry"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "hungry"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "play"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "play"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "go_home"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "go_home"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "hurt"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "hurt"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "drink"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "bathroom"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "thirsty"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "tired"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "like"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "want",
+    "water"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "want",
+    "water"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "want",
+    "snack"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "want",
+    "snack"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "want",
+    "toy"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "help",
+    "bathroom"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "eat",
+    "rice"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "play",
+    "toy"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "toy"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "toy"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "toy"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "book"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "book"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "phone"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "phone"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "want",
+    "blanket"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "bathroom"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "bathroom"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "bathroom"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "bathroom"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "home"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "home"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "home"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "outside"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "outside"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "outside"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "school"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "school"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "hospital"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "go",
+    "bed"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "play",
+    "toy"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "play",
+    "toy"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "play",
+    "toy"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "play",
+    "outside"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "play",
+    "outside"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "play",
+    "outside"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "play",
+    "mulberry:ball"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "play",
+    "mulberry:ball"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "play",
+    "more"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hurt",
+    "head"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hurt",
+    "head"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hurt",
+    "head"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hurt",
+    "stomach"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hurt",
+    "stomach"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hurt",
+    "stomach"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hurt",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hurt",
+    "help"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "hurt",
+    "hospital"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "tired",
+    "rest"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "tired",
+    "rest"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "tired",
+    "rest"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "tired",
+    "bed"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "tired",
+    "bed"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "tired",
+    "go_home"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "tired",
+    "go_home"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "help",
+    "bathroom"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "help",
+    "bathroom"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "help",
+    "want"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "not",
+    "want"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "not",
+    "want"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "not",
+    "want"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "not",
+    "eat"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "not",
+    "eat"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "not",
+    "eat"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "not",
+    "go"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "not",
+    "go"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "not",
+    "play"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "not",
+    "play"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "not",
+    "drink"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "not",
+    "drink"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "not",
+    "want",
+    "toy"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "not",
+    "want",
+    "juice"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "not",
+    "eat",
+    "soup"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "not",
+    "go",
+    "school"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "rice",
+    "more"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "rice",
+    "more"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "bread",
+    "more"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "water",
+    "more"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "water",
+    "more"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "juice",
+    "more"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "snack",
+    "more"
+   ],
+   "context": "any"
+  },
+  {
+   "symbols": [
+    "rice",
+    "not"
+   ],
+   "context": "any"
+  }
+ ]
+}

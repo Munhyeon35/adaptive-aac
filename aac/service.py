@@ -240,7 +240,8 @@ class AacService:
         selected=(),
         category=None,
         context="any",
-        excluded=()
+        excluded=(),
+        soft_category=False
     ):
         provider = self._provider(profile_id)
 
@@ -270,7 +271,8 @@ class AacService:
             excluded,
             limit=limit,
             provider=provider,
-            usage=self.store.usage(profile_id)
+            usage=self.store.usage(profile_id),
+            soft_category=bool(soft_category)
         )
 
     # Sentence generation

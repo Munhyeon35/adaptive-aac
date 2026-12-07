@@ -11,6 +11,7 @@ from unittest.mock import patch
 from aac.local_model import LocalModelProvider, configured_local_provider
 from aac.runtime import CHAT_TEMPLATE_KWARGS, select_backend, environment_python, active_backend
 from aac.torch_model import encode_example
+from aac.transformers_worker import fixed_prefix
 from aac.prediction import recommend
 from aac.service import AacService
 from aac.storage import Store
@@ -59,6 +60,17 @@ class RuntimeTests(unittest.TestCase):
         with patch.object(Tokenizer, "apply_chat_template", return_value=list(range(2049))):
             with self.assertRaises(ValueError):
                 encode_example(Tokenizer(), row)
+
+
+class PrefixTests(unittest.TestCase):
+    def test_fixed_prefix_is_the_text_before_the_user_content(self):
+        messages = [{"role": "system", "content": "RULES"}, {"role": "user", "content": '{"selected":["eat"]}'}]
+        prompt = "<s>RULES</s><u>" + messages[1]["content"] + "</u><a>"
+        self.assertEqual(fixed_prefix(prompt, messages), "<s>RULES</s><u>")
+        # Ambiguous or missing content: no prefix, so the whole prompt is prefilled.
+        self.assertIsNone(fixed_prefix(prompt + messages[1]["content"], messages))
+        self.assertIsNone(fixed_prefix(prompt, messages[:1]))
+        self.assertIsNone(fixed_prefix(prompt, [{"role": "user", "content": ""}]))
 
 
 class WorkerPipeTests(unittest.TestCase):

@@ -25,6 +25,7 @@ from statistics import mean
 import time
 
 from aac.config import ROOT
+from aac.local_model import from_prompt_id
 from aac.prediction import model_candidates, validate_proposal
 from aac.vocabulary import validate_ids
 
@@ -58,8 +59,10 @@ def load_cases(path):
         context = payload.get("context", "any")
         if context not in ("any", "home", "school", "meal"):
             raise ValueError(f"Invalid context on line {number}")
-        cases.append({"selected": validate_ids(payload["selected"]),
-                      "targets": validate_ids(targets, allow_empty=False), "context": context})
+        # Prompt format 2 stores short IDs; both formats map back to vocabulary IDs.
+        cases.append({"selected": validate_ids([from_prompt_id(i) for i in payload["selected"]]),
+                      "targets": validate_ids([from_prompt_id(i) for i in targets], allow_empty=False),
+                      "context": context})
     if not cases:
         raise ValueError("No benchmark cases found")
     return cases
@@ -131,7 +134,7 @@ def run_engine(name, engine, cases, limit=6, ks=(1, 3, 6)):
 
 
 def build_engines(names, manifest, device):
-    from aac.local_model import LocalModelProvider
+    from aac.local_model import LocalModelProvider, recommend_prompt_version
     from aac.runtime import select_backend
     backend = select_backend(manifest.get("backend", "mlx")) if manifest else None
     for name in names:
@@ -145,7 +148,8 @@ def build_engines(names, manifest, device):
             adapter = manifest.get("adapter_path") if name == "adapter" else None
             yield name, (lambda adapter=adapter: LocalModelProvider(
                 manifest["model_path"], adapter, backend=backend, device=device,
-                quantization=manifest.get("quantization", "none")))
+                quantization=manifest.get("quantization", "none"),
+                recommend_prompt=recommend_prompt_version(manifest)))
         else:
             raise SystemExit(f"Unknown engine: {name}")
 

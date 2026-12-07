@@ -117,6 +117,7 @@ class APITests(unittest.TestCase):
         self.assertEqual(self.http(path="/api/recommend", method="POST", body={"selected": ["unknown"]})[0], 400)
         self.assertEqual(self.http(path="/api/recommend", method="POST", body=[], headers={})[0], 400)
         self.assertEqual(self.http(path="/api/recommend", method="POST", body={"selected": "eat"})[0], 400)
+        self.assertEqual(self.http(path="/api/recommend", method="POST", body={"soft_category": "yes"})[0], 400)
         self.assertEqual(self.http(path="/api/recommend", method="POST", body={}, headers={"Content-Type": "text/plain"})[0], 415)
         self.assertEqual(self.http(path="/api/profile", headers={"X-Profile-ID": "unknown"})[0], 401)
         self.assertEqual(self.http(path="/api/recommend", method="POST", body={}, headers={"Content-Length": "99999"})[0], 413)

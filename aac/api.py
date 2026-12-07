@@ -72,6 +72,8 @@ class RecommendRequest(BaseModel):
     selected: list[StrictStr] = []
     excluded: list[StrictStr] = []
     category: Optional[StrictStr] = None
+    # True when the category was carried over from an intent tile rather than chosen by the user.
+    soft_category: StrictBool = False
     context: StrictStr = "any"
 
 
@@ -482,7 +484,8 @@ def create_app(
             body.selected,
             body.category,
             body.context,
-            body.excluded
+            body.excluded,
+            body.soft_category
         )
 
     @app.post("/api/sentence", tags=["communication"])

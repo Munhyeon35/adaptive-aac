@@ -28,15 +28,59 @@ def local_instructions(limit=6):
 LOCAL_INSTRUCTIONS = local_instructions(6)
 
 
+# Opening of every trained recommendation answer (json.dumps({"ids": [...]}) in local_dataset.py).
+RANK_ANSWER_PREFIX = '{"ids": ["'
+
+
 def output_token_budget(limit):
     # Mulberry IDs ("mulberry:Advent_calendar") need ~10 tokens each; 96 covers six base IDs.
     return min(256, max(96, 16 + 10 * limit))
 
 
-def local_messages(selected, history, candidates, context, limit=6):
-    payload = {"selected": selected, "context": context, "limit": limit,
-               "history": [row["symbols"] for row in history[:6]],
-               "allowed": {i: BY_ID[i]["label"] for i in sorted(candidates)}}
+def _prompt_aliases():
+    # "mulberry:pork_chop" is shown as "pork_chop" unless that name is also a core ID
+    # ("hungry", "thirsty"); those keep the full ID. Vocabulary IDs themselves never change.
+    core = {i for i in BY_ID if ":" not in i}
+    short = {}
+    for symbol_id in BY_ID:
+        name = symbol_id.split(":", 1)[1] if ":" in symbol_id else None
+        if name and name not in core:
+            short[symbol_id] = name
+    if len(set(short.values())) != len(short):
+        raise ValueError("Ambiguous short prompt IDs")
+    return short, {name: symbol_id for symbol_id, name in short.items()}
+
+
+PROMPT_ID, FROM_PROMPT_ID = _prompt_aliases()
+
+
+def prompt_id(symbol_id):
+    return PROMPT_ID.get(symbol_id, symbol_id)
+
+
+def from_prompt_id(value):
+    """Map a short prompt ID back to the vocabulary ID; full IDs map to themselves."""
+    return FROM_PROMPT_ID.get(value, value)
+
+
+# Recommendation prompt formats. A manifest without "recommend_prompt" means 1, the format every
+# adapter before 2026-12-08 was trained on, so those keep working unchanged.
+#   1: allowed is {id: Korean label} (about 670 tokens for 80 candidates)
+#   2: allowed is a sorted list of short IDs, with no labels (about 245 tokens), so prefill is about 2x faster
+RECOMMEND_PROMPT_VERSION = 2
+
+
+def local_messages(selected, history, candidates, context, limit=6, version=1):
+    if version == 1:
+        payload = {"selected": selected, "context": context, "limit": limit,
+                   "history": [row["symbols"] for row in history[:6]],
+                   "allowed": {i: BY_ID[i]["label"] for i in sorted(candidates)}}
+    elif version == 2:
+        payload = {"selected": [prompt_id(i) for i in selected], "context": context, "limit": limit,
+                   "history": [[prompt_id(i) for i in row["symbols"]] for row in history[:6]],
+                   "allowed": sorted(prompt_id(i) for i in candidates)}
+    else:
+        raise ValueError("Unknown recommendation prompt version")
     return [{"role": "system", "content": local_instructions(limit)},
             {"role": "user", "content": json.dumps(payload, ensure_ascii=False, separators=(",", ":"))}]
 
@@ -78,9 +122,13 @@ def parse_ids(text, candidates, limit=6):
         text = text[8:-3].strip()
     result = json.loads(text)
     ids = result.get("ids") if isinstance(result, dict) else None
-    if (not isinstance(ids, list) or not 1 <= len(ids) <= limit
-            or any(not isinstance(i, str) or i not in candidates for i in ids)
-            or len(set(ids)) != len(ids)):
+    if not isinstance(ids, list) or any(not isinstance(i, str) for i in ids):
+        raise ValueError("Local model returned invalid IDs")
+    # Either prompt format: short IDs map back to vocabulary IDs, and `candidates` may be given
+    # in either form (a stored prompt's allowed list, or the serving candidates).
+    ids = [from_prompt_id(i) for i in ids]
+    allowed = {from_prompt_id(i) for i in candidates}
+    if not 1 <= len(ids) <= limit or any(i not in allowed for i in ids) or len(set(ids)) != len(ids):
         raise ValueError("Local model returned invalid IDs")
     return ids
 
@@ -109,10 +157,13 @@ class LocalModelProvider:
     source = "local_llm"
 
     def __init__(self, model_path, adapter_path=None, timeout=None, backend="mlx", device="auto", quantization="none",
-                 load_timeout=None, sentence=False):
+                 load_timeout=None, sentence=False, recommend_prompt=1):
         # Only a model trained on the sentence task writes sentences; a prediction-only adapter
         # leaves them to the verbatim label fallback (see `sentence_enabled`).
         self.supports_sentence = bool(sentence)
+        if recommend_prompt not in (1, 2):
+            raise ValueError("Unknown recommendation prompt version")
+        self.recommend_prompt = recommend_prompt
         if backend not in {"mlx", "transformers"}:
             raise ValueError("Unknown local inference backend")
         if device not in {"auto", "cpu", "cuda"} or quantization not in {"none", "4bit"}:
@@ -227,31 +278,48 @@ class LocalModelProvider:
             log.close()
         self._responses = None
 
-    def _generate(self, messages, max_tokens=96, wait=RECOMMEND_LOCK_WAIT):
-        key = json.dumps([messages, max_tokens], ensure_ascii=False, sort_keys=True)
+    def _cached(self, key, compute):
         with self._cache_lock:
             if key in self._cache:
                 self._cache.move_to_end(key)
                 return self._cache[key]
-        text = self._request(messages, max_tokens, wait)
+        value = compute()
         with self._cache_lock:
-            self._cache[key] = text
+            self._cache[key] = value
             while len(self._cache) > RESPONSE_CACHE_SIZE:
                 self._cache.popitem(last=False)
-        return text
+        return value
 
-    def _request(self, messages, max_tokens, wait=RECOMMEND_LOCK_WAIT):
+    def _generate(self, messages, max_tokens=96, wait=RECOMMEND_LOCK_WAIT):
+        key = json.dumps([messages, max_tokens], ensure_ascii=False, sort_keys=True)
+        return self._cached(key, lambda: self._request(messages, max_tokens, wait))
+
+    def _rank(self, messages, continuations, answer_prefix, terminator=None, wait=RECOMMEND_LOCK_WAIT):
+        key = json.dumps(["rank", messages, continuations, answer_prefix, terminator], ensure_ascii=False, sort_keys=True)
+        payload = {"messages": messages, "rank": continuations, "answer_prefix": answer_prefix}
+        if terminator:
+            payload["terminator"] = terminator
+        return self._cached(key, lambda: self._request(messages, 0, wait, payload))
+
+    def _request(self, messages, max_tokens, wait=RECOMMEND_LOCK_WAIT, payload=None):
         if time.monotonic() < self._retry_at:
             raise OSError("Local model is cooling down after an error")
         if not self._lock.acquire(timeout=wait):
             raise TimeoutError("Local model busy")
         try:
             self._start()
-            self._process.stdin.write((json.dumps({"messages": messages, "max_tokens": max_tokens}, ensure_ascii=False) + "\n").encode())
+            payload = payload or {"messages": messages, "max_tokens": max_tokens}
+            self._process.stdin.write((json.dumps(payload, ensure_ascii=False) + "\n").encode())
             self._process.stdin.flush()
             response = self._read_response(self.timeout, "Local generation timed out")
             if response.get("error") == "generation_failed":
                 raise WorkerGenerationError("Local generation failed")
+            if "rank" in payload:
+                scores = response.get("scores")
+                if (not isinstance(scores, list) or len(scores) != len(payload["rank"])
+                        or any(s is not None and not isinstance(s, (int, float)) for s in scores)):
+                    raise ValueError("Invalid local ranking response")
+                return scores
             if not isinstance(response.get("text"), str):
                 raise ValueError("Invalid local generation response")
             return response["text"]
@@ -264,9 +332,24 @@ class LocalModelProvider:
         finally:
             self._lock.release()
 
+    @property
+    def ranks_candidates(self):
+        """Transformers workers score candidates directly (v2 prompts name each one by a short ID)."""
+        return self.backend == "transformers" and self.recommend_prompt == 2
+
     def recommend(self, selected, history, candidates, context, limit):
-        text = self._generate(local_messages(selected, history, candidates, context, limit), output_token_budget(limit))
-        return parse_ids(text, candidates, limit)
+        messages = local_messages(selected, history, candidates, context, limit, self.recommend_prompt)
+        if self.ranks_candidates:
+            # The likeliest first answer IDs, in order: a full screen even when greedy decoding would
+            # stop after one ID. Candidates the worker did not score in full are left to the board.
+            # Each ID ends at its closing quote, which the tokenizer fuses with what follows.
+            scores = self._rank(messages, [prompt_id(i) for i in candidates], RANK_ANSWER_PREFIX, '"')
+            scored = sorted((k for k, s in enumerate(scores) if s is not None), key=lambda k: -scores[k])
+            ranked = [candidates[k] for k in scored][:limit]
+            if not ranked:
+                raise ValueError("Local model scored no candidates")
+            return ranked
+        return parse_ids(self._generate(messages, output_token_budget(limit)), candidates, limit)
 
     def sentence(self, selected, options, context="any"):
         # `options` (the verbatim label draft) are not shown to the model; the caller validates the
@@ -288,6 +371,14 @@ def sentence_enabled(config):
     return isinstance(tasks, list) and "sentence" in tasks
 
 
+def recommend_prompt_version(config):
+    """The prompt format the manifest's adapter was trained on; manifests without the key are 1."""
+    version = config.get("recommend_prompt", 1)
+    if version not in (1, 2):
+        raise ValueError("Unknown recommendation prompt version in the model manifest")
+    return version
+
+
 def configured_local_provider():
     mode = os.environ.get("AAC_LOCAL_MODEL", "auto")
     if mode == "off":
@@ -299,6 +390,7 @@ def configured_local_provider():
         config = json.loads(manifest.read_text(encoding="utf-8"))
         return LocalModelProvider(config["model_path"], config.get("adapter_path"), backend=active_backend(),
                                   sentence=sentence_enabled(config),
+                                  recommend_prompt=recommend_prompt_version(config),
                                   device=os.environ.get("AAC_LOCAL_DEVICE", "auto"),
                                   quantization=config.get("quantization", "none"))
     path = Path(mode)
@@ -307,5 +399,9 @@ def configured_local_provider():
     adapter = os.environ.get("AAC_LOCAL_ADAPTER")
     if adapter and not Path(adapter).is_absolute():
         adapter = str(ROOT / adapter)
+    # An adapter from a local run keeps its prompt format in the run's model.json beside it.
+    run_manifest = Path(adapter).parent / "model.json" if adapter else None
+    run_config = (json.loads(run_manifest.read_text(encoding="utf-8"))
+                  if run_manifest and run_manifest.is_file() else {})
     return LocalModelProvider(path, adapter, backend=active_backend(), device=os.environ.get("AAC_LOCAL_DEVICE", "auto"),
-                              sentence=sentence_enabled({}))
+                              sentence=sentence_enabled({}), recommend_prompt=recommend_prompt_version(run_config))

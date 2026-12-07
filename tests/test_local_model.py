@@ -6,16 +6,18 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from aac.local_model import (LOCAL_INSTRUCTIONS, LocalMLXProvider, configured_local_provider, local_messages,
-                              output_token_budget, parse_ids, parse_sentence, sentence_enabled, sentence_messages)
+from aac.local_model import (LOCAL_INSTRUCTIONS, RANK_ANSWER_PREFIX, LocalModelProvider, RECOMMEND_PROMPT_VERSION, LocalMLXProvider, configured_local_provider,
+                              from_prompt_id, local_messages, output_token_budget, parse_ids, parse_sentence,
+                              prompt_id, recommend_prompt_version, sentence_enabled, sentence_messages)
 from aac.prediction import recommend
 from aac.sentences import generate_sentence
 from aac.service import AacService
 from aac.storage import Store
 from aac.config import ROOT
 from aac.sentences import validate_sentence
-from scripts.local_dataset import prepare_splits, prompt_key
-from scripts.synthetic_data import synthetic_records
+from aac.vocabulary import BY_ID, validate_ids
+from scripts.local_dataset import merge_test_into_train, prepare_splits, prompt_key
+from scripts.synthetic_data import development_records, synthetic_records
 from scripts.train_local import adapter_tasks, measure, measure_sentences
 
 
@@ -154,6 +156,49 @@ class LocalModelTests(unittest.TestCase):
         with patch.dict("os.environ", {"AAC_LOCAL_MODEL": "off"}):
             self.assertIsNone(configured_local_provider())
 
+    def test_transformers_v2_ranks_candidates_instead_of_generating(self):
+        provider = LocalModelProvider(self.path, backend="transformers", recommend_prompt=2)
+        self.addCleanup(provider.close)
+        self.assertTrue(provider.ranks_candidates)
+        self.assertFalse(LocalModelProvider(self.path, backend="transformers").ranks_candidates)
+        self.assertFalse(self.provider.ranks_candidates)  # MLX keeps generating
+        candidates = ["rice", "bread", "mulberry:pork_chop", "more"]
+        with patch.object(provider, "_request", return_value=[-2.0, -0.5, None, -1.0]) as request:
+            self.assertEqual(provider.recommend(["eat"], [], candidates, "meal", 6), ["bread", "more", "rice"])
+            self.assertEqual(provider.recommend(["eat"], [], candidates, "meal", 6), ["bread", "more", "rice"])
+        payload = request.call_args.args[3]
+        self.assertEqual(payload["rank"], ["rice", "bread", "pork_chop", "more"])
+        self.assertEqual(payload["terminator"], '"')
+        self.assertEqual(payload["answer_prefix"], RANK_ANSWER_PREFIX)
+        self.assertEqual(request.call_count, 1)  # the same screen is answered from the cache
+        with patch.object(provider, "_request", return_value=[None] * 4):
+            with self.assertRaises(ValueError):
+                provider.recommend(["eat"], [], candidates, "any", 6)
+
+    def test_ranking_reply_is_validated(self):
+        provider = LocalModelProvider(self.path, backend="transformers", recommend_prompt=2)
+        self.addCleanup(provider.close)
+        process = type("P", (), {"poll": lambda s: None, "stdin": BytesIO()})()
+        for reply in (b'{"scores": [1.0]}\n', b'{"scores": ["x", null]}\n', b'{"text": "{}"}\n'):
+            provider._process, provider._responses = process, queue.Queue()
+            provider._responses.put(reply)
+            with patch.object(provider, "_start"), patch.object(provider, "close"):
+                with self.assertRaises(ValueError):
+                    provider._request([], 0, 1, {"messages": [], "rank": ["a\"", "b\""], "answer_prefix": ""})
+            provider._retry_at = 0
+        provider._process = None
+
+    def test_manual_adapter_uses_its_run_prompt_version(self):
+        run = self.path / "run"
+        (run / "adapter").mkdir(parents=True)
+        env = {"AAC_LOCAL_MODEL": str(self.path), "AAC_LOCAL_ADAPTER": str(run / "adapter")}
+        with patch.dict("os.environ", env), patch("aac.local_model.LocalModelProvider") as provider:
+            configured_local_provider()
+            self.assertEqual(provider.call_args.kwargs["recommend_prompt"], 1)
+            (run / "model.json").write_text(json.dumps({"recommend_prompt": 2}), encoding="utf-8")
+            configured_local_provider()
+            self.assertEqual(provider.call_args.kwargs["recommend_prompt"], 2)
+
     def test_local_prompt_has_no_profile_name_or_free_text(self):
         messages = local_messages(["eat"], [{"symbols": ["eat", "rice"], "sentence": "PRIVATE", "name": "PRIVATE"}], ["bread"], "meal")
         self.assertNotIn("PRIVATE", json.dumps(messages))
@@ -167,7 +212,52 @@ class LocalModelTests(unittest.TestCase):
         self.assertLessEqual(output_token_budget(1000), 256)
 
 
+    def test_compact_prompt_maps_short_ids_back_and_old_format_is_unchanged(self):
+        candidates = ["help", "mulberry:pork_chop", "mulberry:hungry", "hungry"]
+        old = json.loads(local_messages(["eat"], [], candidates, "meal")[1]["content"])
+        self.assertEqual(old["allowed"]["mulberry:pork_chop"], BY_ID["mulberry:pork_chop"]["label"])
+        compact = json.loads(local_messages(["eat", "mulberry:pork_chop"], [{"symbols": ["mulberry:parents"]}],
+                                            candidates, "meal", version=2)[1]["content"])
+        # Short names only where they cannot collide with a core ID.
+        self.assertEqual(compact["allowed"], sorted(["help", "pork_chop", "mulberry:hungry", "hungry"]))
+        self.assertEqual(compact["selected"], ["eat", "pork_chop"])
+        self.assertEqual(compact["history"], [["parents"]])
+        self.assertNotIn(BY_ID["mulberry:pork_chop"]["label"], json.dumps(compact, ensure_ascii=False))
+        self.assertEqual(parse_ids('{"ids":["pork_chop","mulberry:hungry"]}', candidates),
+                         ["mulberry:pork_chop", "mulberry:hungry"])
+        self.assertEqual(parse_ids('{"ids":["pork_chop"]}', compact["allowed"]), ["mulberry:pork_chop"])
+        for bad in ('{"ids":["apple_pie"]}', '{"ids":["pork_chop","mulberry:pork_chop"]}', '{"ids":[1]}'):
+            with self.assertRaises(ValueError):
+                parse_ids(bad, candidates)
+        with self.assertRaises(ValueError):
+            local_messages([], [], ["eat"], "any", version=3)
+        self.assertTrue(all(from_prompt_id(prompt_id(i)) == i for i in BY_ID))
+
+    def test_manifest_records_the_trained_prompt_format(self):
+        self.assertEqual(recommend_prompt_version({}), 1)  # Every adapter before format 2.
+        self.assertEqual(recommend_prompt_version({"recommend_prompt": 2}), 2)
+        with self.assertRaises(ValueError):
+            recommend_prompt_version({"recommend_prompt": 9})
+        with self.assertRaises(ValueError):
+            LocalMLXProvider(self.path, recommend_prompt=3)
+
+
 class TrainingDataTests(unittest.TestCase):
+    def test_final_fit_adds_test_to_train_and_keeps_valid_out(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source.json"
+            source.write_text(json.dumps(synthetic_records()))
+            prepare_splits(source, root / "data")
+            read = lambda name: (root / f"data/{name}.jsonl").read_text(encoding="utf-8").splitlines()
+            train, valid, test = read("train"), read("valid"), read("test")
+            manifest = merge_test_into_train(root / "data")
+            self.assertEqual(read("train"), train + test)
+            self.assertEqual(read("valid"), valid)
+            self.assertEqual(manifest["example_counts"]["train"], len(train) + len(test))
+            self.assertIn("in-sample", manifest["final_fit"])
+            self.assertFalse(set(read("valid")) & set(read("train")))
+
     def test_split_is_reproducible_valid_and_has_no_shared_prompts(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -186,8 +276,9 @@ class TrainingDataTests(unittest.TestCase):
                     seen.add(key)
                     payload = json.loads(row["messages"][1]["content"])
                     ids = parse_ids(row["messages"][-1]["content"], payload["allowed"])
-                    self.assertFalse(set(ids) & set(payload["selected"]))
+                    self.assertFalse(set(ids) & {from_prompt_id(i) for i in payload["selected"]})
                     self.assertLess(len(row["messages"][1]["content"]), 4000)
+            self.assertEqual(one["recommend_prompt"], RECOMMEND_PROMPT_VERSION)
 
     def test_no_fake_evaluation_gain_from_rule_fallback(self):
         class Tokenizer:
@@ -232,6 +323,23 @@ class TrainingDataTests(unittest.TestCase):
             plain = prepare_splits(source, root / "plain")
             self.assertEqual(plain["tasks"], ["recommend"])
             self.assertEqual(plain["sha256"], prepare_splits(source, root / "plain2")["sha256"])
+
+    def test_development_records_are_varied_synthetic_sequences(self):
+        records = development_records()["records"]
+        self.assertTrue(all(validate_ids(r["symbols"], allow_empty=False) for r in records))
+        # Person first is followed by requests and actions, not only by other people.
+        after_parents = {r["symbols"][1] for r in records if r["symbols"][0] == "mulberry:parents" and len(r["symbols"]) > 1}
+        self.assertTrue({"help", "want", "eat", "play"} <= after_parents)
+        handwritten = {tuple(r["symbols"]) for name in ("recommend", "sentences")
+                       for r in json.loads((ROOT / f"data/{name}.synthetic.json").read_text(encoding="utf-8"))["records"]}
+        templated = [r["symbols"] for r in records if tuple(r["symbols"]) not in handwritten]
+        # Template more/not endings stay on core items only, so they no longer dominate the answers.
+        self.assertFalse(any(len(t) == 3 and t[1].startswith("mulberry:") and t[2] in ("more", "not") for t in templated))
+        with tempfile.TemporaryDirectory() as directory:
+            unlabeled = Path(directory) / "personal.json"
+            unlabeled.write_text(json.dumps({"kind": "user-export", "records": [{"symbols": ["eat"]}]}))
+            with self.assertRaises(ValueError):
+                development_records(recommend_path=unlabeled)
 
     def test_sentence_targets_must_be_labeled_synthetic(self):
         with tempfile.TemporaryDirectory() as directory:
