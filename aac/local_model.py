@@ -1,6 +1,7 @@
 """Local inference in a bounded worker, using portable pipe I/O on every OS."""
 
 import atexit
+from collections import OrderedDict
 import json
 import os
 from pathlib import Path
@@ -40,6 +41,35 @@ def local_messages(selected, history, candidates, context, limit=6):
             {"role": "user", "content": json.dumps(payload, ensure_ascii=False, separators=(",", ":"))}]
 
 
+# Sentence task. Training examples must use `sentence_messages` byte for byte, with the
+# assistant turn {"sentence": "..."} as the target, so serving and training share one prompt.
+SENTENCE_INSTRUCTIONS = (
+    'Write one short Korean sentence for an AAC user from their selected symbols. Return only JSON: '
+    '{"sentence":"..."}. Speak as the user, politely (해요체). Keep the selection order where natural. '
+    "Use every selected meaning, keep negation exactly, and add no new facts, people, places, or reasons. "
+    "The user edits and confirms the sentence.")
+SENTENCE_TOKEN_BUDGET = 64
+
+
+def sentence_messages(selected, context="any"):
+    payload = {"selected": [BY_ID[i]["label"] for i in selected], "context": context}
+    return [{"role": "system", "content": SENTENCE_INSTRUCTIONS},
+            {"role": "user", "content": json.dumps(payload, ensure_ascii=False, separators=(",", ":"))}]
+
+
+def parse_sentence(text):
+    if not isinstance(text, str) or len(text) > 1000:
+        raise ValueError("Invalid local model output")
+    text = text.strip()
+    if text.startswith("```json\n") and text.endswith("```"):
+        text = text[8:-3].strip()
+    result = json.loads(text)
+    sentence = result.get("sentence") if isinstance(result, dict) else None
+    if not isinstance(sentence, str):
+        raise ValueError("Local model returned no sentence")
+    return sentence
+
+
 def parse_ids(text, candidates, limit=6):
     if not isinstance(text, str) or len(text) > 4000:
         raise ValueError("Invalid local model output")
@@ -59,6 +89,18 @@ class WorkerGenerationError(ValueError):
     """One request failed inside a healthy worker; the loaded model is kept."""
 
 
+# Greedy decoding makes a prompt's output fixed for a loaded model, so repeated requests (the
+# same daily message, the same screen again) are answered from memory instead of the CPU model.
+# In-process only: nothing is written to disk, and it is lost when the server stops.
+RESPONSE_CACHE_SIZE = 256
+
+# Waiting for a busy worker. Recommendations refresh on every tap, so a busy model falls back to
+# the board after 1 s. A sentence is an explicit request, so it waits for the running
+# recommendation (about 4 s on CPU) instead of returning the verbatim draft; 10 s stays inside the
+# browser's 12 s limit for non-recommendation requests.
+RECOMMEND_LOCK_WAIT = 1
+SENTENCE_LOCK_WAIT = 10
+
 WORKER_LOG = ROOT / "var/logs/local-worker.log"
 WORKER_LOG_LIMIT = 1_000_000
 
@@ -67,7 +109,10 @@ class LocalModelProvider:
     source = "local_llm"
 
     def __init__(self, model_path, adapter_path=None, timeout=None, backend="mlx", device="auto", quantization="none",
-                 load_timeout=None):
+                 load_timeout=None, sentence=False):
+        # Only a model trained on the sentence task writes sentences; a prediction-only adapter
+        # leaves them to the verbatim label fallback (see `sentence_enabled`).
+        self.supports_sentence = bool(sentence)
         if backend not in {"mlx", "transformers"}:
             raise ValueError("Unknown local inference backend")
         if device not in {"auto", "cpu", "cuda"} or quantization not in {"none", "4bit"}:
@@ -89,6 +134,8 @@ class LocalModelProvider:
         self._log = None
         self._lock = threading.Lock()
         self._retry_at = 0
+        self._cache = OrderedDict()
+        self._cache_lock = threading.Lock()
         atexit.register(self.close)
 
     def _open_log(self):
@@ -180,10 +227,23 @@ class LocalModelProvider:
             log.close()
         self._responses = None
 
-    def _generate(self, messages, max_tokens=96):
+    def _generate(self, messages, max_tokens=96, wait=RECOMMEND_LOCK_WAIT):
+        key = json.dumps([messages, max_tokens], ensure_ascii=False, sort_keys=True)
+        with self._cache_lock:
+            if key in self._cache:
+                self._cache.move_to_end(key)
+                return self._cache[key]
+        text = self._request(messages, max_tokens, wait)
+        with self._cache_lock:
+            self._cache[key] = text
+            while len(self._cache) > RESPONSE_CACHE_SIZE:
+                self._cache.popitem(last=False)
+        return text
+
+    def _request(self, messages, max_tokens, wait=RECOMMEND_LOCK_WAIT):
         if time.monotonic() < self._retry_at:
             raise OSError("Local model is cooling down after an error")
-        if not self._lock.acquire(timeout=1):
+        if not self._lock.acquire(timeout=wait):
             raise TimeoutError("Local model busy")
         try:
             self._start()
@@ -208,13 +268,24 @@ class LocalModelProvider:
         text = self._generate(local_messages(selected, history, candidates, context, limit), output_token_budget(limit))
         return parse_ids(text, candidates, limit)
 
-    # Training targets next-symbol prediction; deterministic realization preserves meaning.
-    def sentence(self, selected, options):
-        return options[0]
+    def sentence(self, selected, options, context="any"):
+        # `options` (the verbatim label draft) are not shown to the model; the caller validates the
+        # returned text against `selected` and falls back to options[0].
+        return parse_sentence(self._generate(sentence_messages(selected, context), SENTENCE_TOKEN_BUDGET,
+                                             SENTENCE_LOCK_WAIT))
 
 
 class LocalMLXProvider(LocalModelProvider):
     """Backward-compatible name for existing MLX callers."""
+
+
+def sentence_enabled(config):
+    """The manifest lists the tasks its adapter was trained on; manifests without the key (all
+    existing ones) are prediction-only. AAC_LOCAL_SENTENCE=1 forces it on for experiments."""
+    if os.environ.get("AAC_LOCAL_SENTENCE") in {"0", "1"}:
+        return os.environ["AAC_LOCAL_SENTENCE"] == "1"
+    tasks = config.get("tasks", ["recommend"])
+    return isinstance(tasks, list) and "sentence" in tasks
 
 
 def configured_local_provider():
@@ -227,6 +298,7 @@ def configured_local_provider():
             return None
         config = json.loads(manifest.read_text(encoding="utf-8"))
         return LocalModelProvider(config["model_path"], config.get("adapter_path"), backend=active_backend(),
+                                  sentence=sentence_enabled(config),
                                   device=os.environ.get("AAC_LOCAL_DEVICE", "auto"),
                                   quantization=config.get("quantization", "none"))
     path = Path(mode)
@@ -235,4 +307,5 @@ def configured_local_provider():
     adapter = os.environ.get("AAC_LOCAL_ADAPTER")
     if adapter and not Path(adapter).is_absolute():
         adapter = str(ROOT / adapter)
-    return LocalModelProvider(path, adapter, backend=active_backend(), device=os.environ.get("AAC_LOCAL_DEVICE", "auto"))
+    return LocalModelProvider(path, adapter, backend=active_backend(), device=os.environ.get("AAC_LOCAL_DEVICE", "auto"),
+                              sentence=sentence_enabled({}))

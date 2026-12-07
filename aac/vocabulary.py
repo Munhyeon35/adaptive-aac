@@ -94,10 +94,6 @@ if len(BY_ID) != len(VOCABULARY):
     raise ValueError("Duplicate symbol IDs")
 
 
-# Temporarily retained for compatibility with prediction.py.
-STARTERS = ["eat", "drink", "go", "want", "hurt", "help"]
-
-
 # Retrieve symbols belonging to an intent category.
 def get_symbols_by_category(category_id):
     if category_id not in CATEGORY_IDS:

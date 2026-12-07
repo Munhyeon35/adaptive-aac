@@ -48,7 +48,11 @@ class TorchIntegrationTests(unittest.TestCase):
             self.assertGreater((adapter / "adapter_model.safetensors").stat().st_size, 0)
             self.assertEqual(original, (base / "model.safetensors").read_bytes())
             restored, tokenizer = load_model(base, adapter, device="cpu")
-            self.assertTrue(restored.peft_config)
+            # Serving folds the adapter into the base weights: no PEFT wrapper, but changed weights.
+            self.assertFalse(any("lora_" in name for name, _ in restored.named_modules()))
+            plain, _ = load_model(base, device="cpu")
+            self.assertTrue(any(not torch.equal(a, b) for a, b in zip(restored.state_dict().values(),
+                                                                        plain.state_dict().values())))
             self.assertIsInstance(generate_text(restored, tokenizer, "user hello assistant", max_tokens=4), str)
             provider = LocalModelProvider(base, adapter, backend="transformers", device="cpu", timeout=60)
             try:

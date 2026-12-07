@@ -276,18 +276,25 @@ class AacService:
     # Sentence generation
 
     def sentence(self, profile_id, selected, context="any"):
-        provider = self._provider(profile_id)
+        profile = self.store.profile(profile_id)
 
         selected = validate_ids(
             list(selected),
             allow_empty=False
         )
 
-        context_value(context)
+        context = context_value(context)
+
+        # Cloud only after the profile opts in; then the local model; verbatim labels always answer last.
+        providers = [
+            self.provider if profile["cloud_enabled"] else None,
+            self.local_provider,
+        ]
 
         return generate_sentence(
             selected,
-            provider
+            providers,
+            context
         )
 
     # Confirmed message storage

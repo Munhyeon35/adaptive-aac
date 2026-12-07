@@ -19,10 +19,12 @@ await withBrowser(async ({send, evaluate, until, errors, navigate}) => {
   await until('document.querySelector("#symbols [data-symbol=bread]") !== null');
   await click('#symbols [data-symbol="bread"]');
   await click("#generate");
-  await until('document.querySelector("#sentence").value.includes("빵을 먹고 싶어요")');
+  // Without a model the draft is the selected labels verbatim; the user edits it if needed.
+  await until('document.querySelector("#sentence").value.includes("빵")');
+  const drafted = await evaluate('document.querySelector("#sentence").value');
   await click("#confirm");
   await until('document.querySelector("#save-status").textContent === "내 이야기에 저장했어요."');
-  assert.equal(await evaluate('document.querySelector("#output-text").textContent'), "빵을 먹고 싶어요.");
+  assert.equal(await evaluate('document.querySelector("#output-text").textContent'), drafted.trim());
   await screenshot("message");
   const exposures = await readEvalCards({evaluate});
   assert.ok(exposures.total >= exposures.previews.length);

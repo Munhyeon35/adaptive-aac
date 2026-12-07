@@ -7,14 +7,16 @@ import unittest
 from unittest.mock import patch
 
 from aac.local_model import (LOCAL_INSTRUCTIONS, LocalMLXProvider, configured_local_provider, local_messages,
-                              output_token_budget, parse_ids)
+                              output_token_budget, parse_ids, parse_sentence, sentence_enabled, sentence_messages)
 from aac.prediction import recommend
 from aac.sentences import generate_sentence
 from aac.service import AacService
 from aac.storage import Store
+from aac.config import ROOT
+from aac.sentences import validate_sentence
 from scripts.local_dataset import prepare_splits, prompt_key
 from scripts.synthetic_data import synthetic_records
-from scripts.train_local import measure
+from scripts.train_local import adapter_tasks, measure, measure_sentences
 
 
 class LocalModelTests(unittest.TestCase):
@@ -33,7 +35,7 @@ class LocalModelTests(unittest.TestCase):
         self.assertEqual(result["symbols"][0]["id"], "bread")
         self.assertEqual(parse_ids('```json\n{"ids":["bread"]}\n```', ["bread"]), ["bread"])
 
-    def test_invalid_generation_uses_rules(self):
+    def test_invalid_generation_uses_fallback(self):
         for response in ('{"ids":["alien"]}', '{"ids":["bread","bread"]}', 'null', 'not json', '{"ids":[]}'):
             with self.subTest(response=response), patch.object(self.provider, "_generate", return_value=response):
                 self.assertEqual(recommend(["eat"], provider=self.provider)["source"], "fallback")
@@ -56,8 +58,33 @@ class LocalModelTests(unittest.TestCase):
     def test_sentence_stays_deterministic_with_prediction_only_model(self):
         with patch.object(self.provider, "sentence", side_effect=AssertionError("Do not use an untrained task")):
             sentence = generate_sentence(["eat", "bread", "not"], self.provider)
-        self.assertEqual(sentence["sentence"], "빵을 먹고 싶지 않아요.")
+        self.assertEqual(sentence["sentence"], "먹고 싶어요. 빵. 싫어요 / 안 할래요.")
         self.assertEqual(sentence["source"], "local")
+
+    def test_sentence_trained_model_writes_validated_sentences(self):
+        provider = LocalMLXProvider(self.path, sentence=True)
+        self.addCleanup(provider.close)
+        with patch.object(provider, "_generate", return_value='{"sentence":"빵을 먹고 싶지 않아요."}') as generate:
+            result = generate_sentence(["eat", "bread", "not"], provider, "meal")
+        self.assertEqual((result["sentence"], result["source"]), ("빵을 먹고 싶지 않아요.", "local_llm"))
+        messages = generate.call_args.args[0]
+        self.assertEqual(messages, sentence_messages(["eat", "bread", "not"], "meal"))
+        self.assertEqual(json.loads(messages[1]["content"])["selected"], ["먹고 싶어요", "빵", "싫어요 / 안 할래요"])
+        for response in ('{"sentence":"피자 주세요."}', '{"ids":["bread"]}', "not json", '{"sentence":3}'):
+            with self.subTest(response=response), patch.object(provider, "_generate", return_value=response):
+                self.assertEqual(generate_sentence(["eat", "bread"], provider)["source"], "fallback")
+        self.assertEqual(parse_sentence('```json\n{"sentence":"네."}\n```'), "네.")
+
+    def test_manifest_tasks_enable_local_sentences(self):
+        with patch.dict("os.environ", {"AAC_LOCAL_SENTENCE": ""}):
+            self.assertFalse(sentence_enabled({}))  # Existing manifests are prediction-only.
+            self.assertFalse(sentence_enabled({"tasks": ["recommend"]}))
+            self.assertFalse(sentence_enabled({"tasks": "sentence"}))
+            self.assertTrue(sentence_enabled({"tasks": ["recommend", "sentence"]}))
+        with patch.dict("os.environ", {"AAC_LOCAL_SENTENCE": "1"}):
+            self.assertTrue(sentence_enabled({}))
+        with patch.dict("os.environ", {"AAC_LOCAL_SENTENCE": "0"}):
+            self.assertFalse(sentence_enabled({"tasks": ["sentence"]}))
 
     def test_worker_timeout_kills_process_and_falls_back(self):
         class Process:
@@ -80,6 +107,44 @@ class LocalModelTests(unittest.TestCase):
         self.assertEqual(recommend(["eat"], provider=self.provider)["source"], "fallback")
         self.assertTrue(process.killed)
         self.assertIsNone(self.provider._process)
+
+    def test_identical_requests_reuse_the_greedy_output_and_errors_are_not_cached(self):
+        messages = [{"role": "user", "content": "a"}]
+        with patch.object(self.provider, "_request", return_value='{"ids":["bread"]}') as request:
+            self.assertEqual(self.provider._generate(messages, 96), '{"ids":["bread"]}')
+            self.assertEqual(self.provider._generate(messages, 96), '{"ids":["bread"]}')
+            self.assertEqual(request.call_count, 1)
+            self.provider._generate([{"role": "user", "content": "b"}], 96)
+            self.provider._generate(messages, 64)
+            self.assertEqual(request.call_count, 3)
+        with patch.object(self.provider, "_request", side_effect=TimeoutError("busy")) as request:
+            for _ in range(2):
+                with self.assertRaises(TimeoutError):
+                    self.provider._generate([{"role": "user", "content": "c"}], 96)
+            self.assertEqual(request.call_count, 2)
+
+    def test_sentence_waits_for_a_running_recommendation_but_recommend_does_not(self):
+        import threading
+        self.provider._lock.acquire()
+        threading.Timer(1.5, self.provider._lock.release).start()
+        messages = [{"role": "user", "content": "busy"}]
+        with self.assertRaises(TimeoutError):
+            self.provider._request(messages, 96)  # recommend: 1 s, then the board fallback
+        with patch.object(self.provider, "_start"), \
+                patch("aac.local_model.SENTENCE_LOCK_WAIT", 5):
+            self.provider._process = type("P", (), {"stdin": BytesIO(), "stdout": BytesIO(), "poll": lambda self: 0,
+                                                    "wait": lambda self: 0})()
+            self.provider._responses = queue.Queue()
+            self.provider._responses.put(b'{"text": "{\\"sentence\\":\\"ok\\"}"}\n')
+            self.assertEqual(self.provider._request(messages, 64, 5), '{"sentence":"ok"}')
+
+    def test_response_cache_is_bounded(self):
+        with patch("aac.local_model.RESPONSE_CACHE_SIZE", 2), \
+                patch.object(self.provider, "_request", return_value="x") as request:
+            for content in ("a", "b", "c", "a"):
+                self.provider._generate([{"role": "user", "content": content}], 96)
+            self.assertEqual(len(self.provider._cache), 2)
+            self.assertEqual(request.call_count, 4)  # "a" was evicted by "c"
 
     def test_missing_weights_cannot_be_configured(self):
         with self.assertRaises(ValueError):
@@ -133,6 +198,70 @@ class TrainingDataTests(unittest.TestCase):
         result = measure(None, Tokenizer(), [row], lambda *_args, **_kwargs: "invalid", None)
         self.assertEqual(result["hit_at_6"], 0)
         self.assertEqual(result["valid_output_rate"], 0)
+
+    def test_sentence_splits_are_synthetic_balanced_and_disjoint(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source.json"
+            source.write_text(json.dumps(synthetic_records()))
+            sentences = ROOT / "data/sentences.synthetic.json"
+            one = prepare_splits(source, root / "one", sentences_path=sentences)
+            two = prepare_splits(source, root / "two", sentences_path=sentences)
+            self.assertEqual(one["sha256"], two["sha256"])
+            self.assertEqual(one["tasks"], ["recommend", "sentence"])
+            counts = one["sentence_counts"]
+            handwritten = sum(c["handwritten"] for c in counts.values())
+            self.assertEqual(sorted(k for c in counts.values() for k in c), ["handwritten"] * 3)
+            families, seen = {}, set()
+            for split in ("train", "valid", "test"):
+                rows = [json.loads(line) for line in (root / f"one/{split}.jsonl").read_text(encoding="utf-8").splitlines()]
+                self.assertTrue(any(r.get("task") == "sentence" for r in rows), split)
+                self.assertTrue(any(r.get("task", "recommend") == "recommend" for r in rows), split)
+                for row in rows:
+                    self.assertNotIn(prompt_key(row), seen)
+                    seen.add(prompt_key(row))
+                    if row.get("task") != "sentence":
+                        continue
+                    self.assertEqual(row["messages"][:-1], sentence_messages(row["symbols"], json.loads(
+                        row["messages"][1]["content"])["context"]))
+                    target = json.loads(row["messages"][-1]["content"])["sentence"]
+                    self.assertEqual(validate_sentence(target, row["symbols"]), target)
+                    family = tuple(sorted(json.loads(row["messages"][1]["content"])["selected"]))
+                    self.assertEqual(families.setdefault(family, split), split)  # No reordering leaks.
+            # Recommendation-only splits are unchanged when no sentence file is given.
+            plain = prepare_splits(source, root / "plain")
+            self.assertEqual(plain["tasks"], ["recommend"])
+            self.assertEqual(plain["sha256"], prepare_splits(source, root / "plain2")["sha256"])
+
+    def test_sentence_targets_must_be_labeled_synthetic(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source, personal = root / "source.json", root / "personal.json"
+            source.write_text(json.dumps(synthetic_records()))
+            personal.write_text(json.dumps({"kind": "user-confirmed-aac-interactions",
+                                            "records": [{"symbols": ["eat"], "sentence": "먹고 싶어요."}]}))
+            with self.assertRaises(ValueError):
+                prepare_splits(source, root / "out", sentences_path=personal)
+
+    def test_sentence_metrics_use_the_serving_validator_and_gate_tasks(self):
+        class Tokenizer:
+            def apply_chat_template(self, *_args, **_kwargs):
+                return "prompt"
+        row = {"task": "sentence", "symbols": ["eat", "bread"],
+               "messages": sentence_messages(["eat", "bread"]) +
+                           [{"role": "assistant", "content": '{"sentence": "빵을 먹고 싶어요."}'}]}
+        outputs = {'{"sentence":"빵을 먹고 싶어요."}': (1, 1, 1), '{"sentence":"빵 먹고 싶어요."}': (1, 1, 0),
+                   '{"sentence":"피자 주세요."}': (1, 0, 0), "not json": (0, 0, 0)}
+        for output, expected in outputs.items():
+            with self.subTest(output=output):
+                result = measure_sentences(None, Tokenizer(), [row], lambda *_a, **_k: output, None)
+                self.assertEqual((result["valid_output_rate"], result["grounded_rate"], result["exact_match_rate"]),
+                                 expected)
+        self.assertIsNone(measure_sentences(None, Tokenizer(), [], None, None))
+        self.assertEqual(adapter_tasks({"grounded_rate": 0.1}, {"grounded_rate": 0.8}), ["recommend", "sentence"])
+        self.assertEqual(adapter_tasks({"grounded_rate": 0.1}, {"grounded_rate": 0.5}), ["recommend"])
+        self.assertEqual(adapter_tasks({"grounded_rate": 0.9}, {"grounded_rate": 0.8}), ["recommend"])
+        self.assertEqual(adapter_tasks(None, None), ["recommend"])
 
 
 if __name__ == "__main__":

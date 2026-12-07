@@ -6,7 +6,7 @@
 
 ## 바로 실행
 
-기본 그림판과 규칙 추천은 Windows·macOS·Linux에서 Python **3.11 이상**과 서버 패키지(FastAPI, uvicorn)만 있으면 됩니다. 아래의 **로컬 모델 설치**를 완료하면 Qwen 추천을 사용합니다.
+기본 그림판과 기본 추천(개인 사용량 + 고정 순서)은 Windows·macOS·Linux에서 Python **3.11 이상**과 서버 패키지(FastAPI, uvicorn)만 있으면 됩니다. 아래의 **로컬 모델 설치**를 완료하면 Qwen 추천을 사용합니다.
 
 ```bash
 git clone https://github.com/Munhyeon35/adaptive-aac.git
@@ -72,7 +72,7 @@ Windows·Linux는 우선 x86-64 환경을 대상으로 합니다. CUDA 사용 �
 
 모델과 어댑터는 `var/`, 패키지는 `.venv-mlx/` 또는 `.venv-torch/`에 저장합니다. 모두 Git에서 제외됩니다. 실행마다 별도의 `var/local-runs/<실행 ID>/`가 생겨 학습 로그, 패키지 버전, 모델 리비전, 데이터 분리 해시, 학습 전후 지표를 보존합니다. 실패하면 중단하고 새 모델을 활성화하지 않습니다. 저장된 어댑터로 유효한 추천을 최소 한 건 생성해야 활성화하며, 이는 품질이나 효과가 검증되었다는 뜻이 아닙니다.
 
-학습한 모델은 다음 실행부터 자동으로 사용되고 추천 표시가 **내 기기 AI 추천**으로 바뀝니다. 응답이 잘못되거나 오래 걸리면 기본 추천으로 돌아갑니다. 클라우드 추천을 명시적으로 켜면 해당 설정이 우선합니다. 문장은 기존의 의도 보존 규칙으로 조합하고 로컬 모델은 다음 그림 예측에 사용합니다.
+학습한 모델은 다음 실행부터 자동으로 사용되고 추천 표시가 **내 기기 AI 추천**으로 바뀝니다. 응답이 잘못되거나 오래 걸리면 기본 추천으로 돌아갑니다. 클라우드 추천을 명시적으로 켜면 해당 설정이 우선합니다. 문장 학습이 끝나지 않은 모델은 다음 그림 예측에만 쓰입니다. 이때 문장은 선택한 라벨을 그대로 이어 붙인 초안으로 보여 줍니다.
 
 ```bash
 # 데이터 준비만 실행 (다운로드/학습 없음)
@@ -89,9 +89,14 @@ python setup_local.py --data /path/to/aac-interactions.json --iters 100
 
 # 기존 활성 모델을 바꾸지 않고 다른 백엔드를 학습·평가
 python setup_local.py --backend transformers --device cpu --no-activate
+
+# 다음 그림 추천과 문장 생성을 한 어댑터로 함께 학습 (Transformers 전용)
+python setup_local.py --backend transformers --device cpu --training lora --sentences --no-activate
 ```
 
-설치가 완료된 다음부터는 `python run.py`만 실행하면 됩니다. 기본 주소는 `http://localhost:8765`이고 모델 추천은 **내 기기 AI 추천**으로 표시됩니다. 규칙 추천만 쓰려면 `.env`에 `AAC_LOCAL_MODEL=off`를 설정하세요. 최초 설치는 패키지·모델 다운로드 때문에 더 오래 걸릴 수 있습니다.
+`--sentences`는 `data/sentences.synthetic.json`(직접 작성한 합성 문장)만으로 문장 예제를 만듭니다. 규칙으로 만든 템플릿 문장은 더 이상 섞지 않습니다. 학습 후 `after-sentences.json`에 문장 검증 통과율이 기록되고, 학습 전보다 좋아지면서 0.6 이상일 때만 모델 설정에 `"tasks": ["recommend", "sentence"]`가 들어갑니다. 이 항목이 없는 기존 모델은 추천 전용이고, 문장은 라벨을 그대로 이어 붙인 초안으로 보여 줍니다. 학습 전 시험은 `.env`에 `AAC_LOCAL_SENTENCE=1`(강제로 끄기는 `0`)로 할 수 있습니다. 모델 문장은 항상 제안일 뿐이며, 고른 그림이 모두 들어가고 부정이 유지된 문장만 보여 주고 사용자가 확정해야 저장됩니다.
+
+설치가 완료된 다음부터는 `python run.py`만 실행하면 됩니다. 기본 주소는 `http://localhost:8765`이고 모델 추천은 **내 기기 AI 추천**으로 표시됩니다. 모델 없이 기본 추천만 쓰려면 `.env`에 `AAC_LOCAL_MODEL=off`를 설정하세요. 최초 설치는 패키지·모델 다운로드 때문에 더 오래 걸릴 수 있습니다.
 
 ### 선택적 클라우드 추천
 

@@ -6,7 +6,7 @@ import unittest
 
 from aac.llm import OpenAIProvider
 from aac.prediction import model_candidates, recommend, score_symbols, usage_profile
-from aac.sentences import generate_sentence, sentence_options
+from aac.sentences import generate_sentence, sentence_options, validate_sentence
 from aac.storage import Store
 from aac.vocabulary import BY_ID, CATEGORY_IDS, VOCABULARY, validate_ids
 from scripts.evaluate import evaluate
@@ -31,10 +31,15 @@ class PredictionTests(unittest.TestCase):
         for context in ("any", "meal", "home", "school"):
             self.assertIn("eat", [s["id"] for s in recommend([], context=context)["symbols"]])
 
-    def test_eat_prioritizes_food(self):
-        result = recommend(["eat"])
-        self.assertGreaterEqual(sum(symbol["category"] == "food" for symbol in result["symbols"]), 4)
-        self.assertTrue(all(symbol["category"] == "food" or symbol["id"] == "hungry" for symbol in result["symbols"]))
+    def test_fallback_has_no_semantic_rules_and_keeps_board_order(self):
+        # Without history or a model, the fallback is the fixed board order for every selection
+        # and context: no hand-written tag or context boosts decide what is shown.
+        board = [s["id"] for s in VOCABULARY]
+        for selected in ([], ["eat"], ["hurt", "head"]):
+            for context in ("any", "meal"):
+                shown = [s["id"] for s in recommend(selected, context=context)["symbols"]]
+                self.assertEqual(shown, [i for i in board if i not in selected][:len(shown)])
+        self.assertEqual(set(score_symbols(["eat"]).values()), {0.0})
 
     def test_refresh_excludes_previous_choices_without_changing_context(self):
         selected = ["eat"]
@@ -71,15 +76,11 @@ class PredictionTests(unittest.TestCase):
         self.assertEqual([s["id"] for s in result["symbols"]][:2], ["egg", "soup"])
         self.assertEqual(len(result["symbols"]), 6)
 
-    def test_personal_transition_overtakes_semantic_matches_after_repeated_use(self):
+    def test_personal_transition_reaches_first_screen(self):
         top = lambda history: [s["id"] for s in recommend(["eat"], history)["symbols"]]
         self.assertNotIn("mulberry:acorn", top([]))
-        # One use of an unrelated symbol stays off the first screen (motor stability)...
-        self.assertNotIn("mulberry:acorn", top([{"symbols": ["eat", "mulberry:acorn"]}] * 4))
-        # ...a habit of five confirmations brings it to the top row.
-        self.assertIn("mulberry:acorn", top([{"symbols": ["eat", "mulberry:acorn"]}] * 5)[:2])
-        # A related symbol needs only one confirmation.
-        self.assertEqual(top([{"symbols": ["eat", "egg"]}])[0], "egg")
+        self.assertEqual(top([{"symbols": ["eat", "mulberry:acorn"]}])[0], "mulberry:acorn")
+        self.assertEqual(top([{"symbols": ["eat", "egg"]}] * 2 + [{"symbols": ["eat", "soup"]}])[:2], ["egg", "soup"])
 
     def test_frequent_symbol_does_not_flood_unrelated_screen(self):
         history = [{"symbols": ["eat", "rice"]}] * 100
@@ -111,12 +112,15 @@ class PredictionTests(unittest.TestCase):
         self.assertEqual(recommend(["eat"], history)["symbols"], recommend(["eat"], usage=usage)["symbols"])
         self.assertEqual(recommend(["eat"], usage={})["symbols"], recommend(["eat"])["symbols"])
 
-    def test_model_candidates_skip_unscored_mulberry_symbols_until_confirmed(self):
+    def test_model_candidates_skip_unlinked_mulberry_symbols_until_confirmed(self):
+        self.assertFalse([i for i in model_candidates([]) if i.startswith("mulberry:")])
+        # After "eat", tag links (retrieval only) bring Mulberry foods to the model.
+        foods = [i for i in model_candidates(["eat"]) if i.startswith("mulberry:")]
+        self.assertTrue(foods)
+        self.assertTrue(all(BY_ID[i]["category"] == "food" or "food" in BY_ID[i]["tags"] for i in foods[:10]))
         for selected in ([], ["eat"], ["thanks"]):
             pool = model_candidates(selected)
-            scores = score_symbols(selected)
             self.assertLessEqual(len(pool), 80)
-            self.assertFalse([i for i in pool if i.startswith("mulberry:") and scores[i] <= 0])
             self.assertFalse(set(pool) & set(selected))
         # Confirmed history reaches the model even when ~130 foods outscore it after "eat".
         history = [{"symbols": ["eat", "mulberry:acorn"]}]
@@ -124,15 +128,17 @@ class PredictionTests(unittest.TestCase):
         self.assertIn("mulberry:acorn", model_candidates(["eat"], usage=usage_profile(history)))
         self.assertIn("mulberry:acorn", model_candidates([], [{"symbols": ["mulberry:acorn"]}]))
 
-    def test_model_candidates_keep_core_board_and_score_order(self):
+    def test_model_candidates_keep_core_board_and_seat_order(self):
         # ~1,800 tagged Mulberry symbols must not crowd out core words such as "not" or "help".
         core = [s["id"] for s in VOCABULARY if not s["id"].startswith("mulberry:")]
         for selected in (["want"], ["eat"], ["eat", "rice"], ["hurt"]):
             pool = model_candidates(selected)
             self.assertLessEqual(len(pool), 80)
             self.assertEqual([i for i in core if i not in selected and i not in pool], [], selected)
-            scores = score_symbols(selected)
-            self.assertEqual(pool, sorted(pool, key=lambda i: -scores[i]))
+            first_mulberry = next((n for n, i in enumerate(pool) if i.startswith("mulberry:")), len(pool))
+            self.assertFalse([i for i in pool[first_mulberry:] if not i.startswith("mulberry:")])
+        history = [{"symbols": ["eat", "mulberry:acorn"]}]
+        self.assertEqual(model_candidates(["eat"], history)[0], "mulberry:acorn")
         self.assertIn("not", model_candidates(["want"]))
         self.assertIn("mulberry:acorn", model_candidates(["eat"], required=["mulberry:acorn"]))
         self.assertNotIn("bread", model_candidates(["eat"], excluded=["bread"]))
@@ -170,30 +176,95 @@ class PredictionTests(unittest.TestCase):
 
 
 class SentenceTests(unittest.TestCase):
-    def test_daily_scenarios_and_particles(self):
-        cases = [(["eat", "bread"], "빵을 먹고 싶어요."),
-                 (["drink", "water"], "물을 마시고 싶어요."),
-                 (["go", "bathroom"], "화장실에 가고 싶어요."),
-                 (["want", "toy"], "장난감을 주세요."),
-                 (["hurt", "stomach"], "배가 아파요."),
-                 (["head", "hurt"], "머리가 아파요.")]
-        for selected, expected in cases:
-            self.assertEqual(generate_sentence(selected)["sentence"], expected)
-
-    def test_negative_and_more_are_preserved(self):
-        self.assertEqual(sentence_options(["eat", "bread", "not"])[0], "빵을 먹고 싶지 않아요.")
-        self.assertEqual(sentence_options(["drink", "water", "more"])[0], "물을 더 마시고 싶어요.")
-        self.assertIn("아니요", sentence_options(["no", "eat", "bread"])[0])
-
-    def test_unusual_combinations_keep_every_concept(self):
-        result = sentence_options(["eat", "go", "bread", "bathroom", "not"])[0]
-        for label in ("먹고 싶어요", "가고 싶어요", "빵", "화장실", "안 할래요"):
-            self.assertIn(label, result)
+    def test_fallback_keeps_every_label_verbatim_in_order(self):
+        # No grammar is guessed without a model: the draft is the labels, for the user to edit.
+        self.assertEqual(generate_sentence(["eat", "bread"]),
+                         {"sentence": "먹고 싶어요. 빵.", "alternatives": ["먹고 싶어요. 빵."], "source": "local"})
+        self.assertEqual(sentence_options(["eat", "bread", "not"]), ["먹고 싶어요. 빵. 싫어요 / 안 할래요."])
+        self.assertEqual(sentence_options(["drink", "water", "more"]), ["마시고 싶어요. 물. 더."])
+        with self.assertRaises(ValueError):
+            sentence_options([])
 
     def test_model_cannot_invent_a_sentence(self):
         result = generate_sentence(["eat", "bread"], FakeProvider("저는 피자를 먹고 싶어요."))
         self.assertEqual(result["source"], "fallback")
-        self.assertEqual(result["sentence"], "빵을 먹고 싶어요.")
+        self.assertEqual(result["sentence"], "먹고 싶어요. 빵.")
+
+    def test_grounded_model_sentences_are_accepted(self):
+        cases = [(["eat", "bread"], "빵을 먹고 싶어요."),
+                 (["mulberry:parents", "help"], "부모님, 도와주세요."),
+                 (["go_home", "tired"], "피곤해서 집에 가고 싶어요."),
+                 (["want", "water", "not"], "물은 원하지 않아요."),
+                 (["play", "mulberry:ball"], "공을 가지고 놀고 싶어요."),
+                 (["mulberry:swim_,_to", "want"], "수영하고 싶어요. 수영복 주세요."),
+                 (["mulberry:dry_face_,_to", "help"], "얼굴 닦는 것 좀 도와주세요."),
+                 (["hot", "hurt"], "아파요. 더워요."),
+                 (["go_out", "play"], "밖에 나가고 싶어요. 놀고 싶어요.")]
+        for selected, text in cases:
+            with self.subTest(selected=selected):
+                self.assertEqual(validate_sentence(" " + text + " ", selected), text)
+                result = generate_sentence(selected, FakeProvider(text))
+                self.assertEqual((result["sentence"], result["source"]), (text, "llm"))
+                self.assertEqual(result["alternatives"][0], text)
+
+    def test_ungrounded_model_sentences_are_rejected(self):
+        cases = [(["eat", "rice"], "해요, 오늘은 먹고 싶어!"),                 # drops 밥
+                 (["eat", "rice"], "저는 밥을 먹고 싶哦."),                     # foreign character
+                 (["eat", "bread"], "빵을 먹고 싶지 않아요."),                  # adds negation
+                 (["want", "water", "not"], "물을 주세요."),                    # drops negation
+                 (["go_home", "tired"], "피곤해요. 집이 좋아요."),               # drops going
+                 (["mulberry:parents", "help"], "부모님, 도와드릴게요."),        # asks -> offers help
+                 (["want", "water", "not"], "물을 주세요, 아니면요?"),            # "아니면" is not a refusal
+                 (["play", "mulberry:ball"], "공이 있어요."),                     # drops playing
+                 (["rest", "bed"], "침대가 있어요."),                             # drops resting
+                 (["play", "mulberry:ball"],
+                  "이분은 오늘 날씨가 좋을 것 같아 놔두고, 공원에서 즐기고 싶어 합니다."),  # invents, too long
+                 (["play"], "랑 놀고 싶어요."),                                  # dangling particle
+                 (["thirsty", "drink", "water"],
+                  "목말라요. 마시고 싶어요. 물을 마시고 싶어요."),                 # repeats a clause
+                 (["eat"], None), (["eat"], "")]
+        for selected, text in cases:
+            with self.subTest(text=text):
+                with self.assertRaises(ValueError):
+                    validate_sentence(text, selected)
+                result = generate_sentence(selected, FakeProvider(text))
+                self.assertEqual(result["source"], "fallback")
+                self.assertEqual(result["sentence"], sentence_options(selected)[0])
+
+    def test_fallback_sentences_always_pass_validation(self):
+        # The validator must not be stricter than the fallback it protects: labels such as
+        # "연못" or "닿지 않는 컵" contain negation markers, and long labels need room.
+        import random
+        rng = random.Random(7)
+        ids = [s["id"] for s in VOCABULARY]
+        core = [i for i in ids if not i.startswith("mulberry:")]
+        for n in range(2000):
+            selected = rng.sample(core if n % 2 else ids, rng.randint(1, 4))
+            with self.subTest(selected=selected):
+                validate_sentence(sentence_options(selected)[0], selected)
+        validate_sentence("연못에 가고 싶어요.", ["mulberry:pond", "go"])
+        with self.assertRaises(ValueError):
+            validate_sentence("연못에 못 가요.", ["mulberry:pond", "go"])
+
+    def test_providers_are_tried_in_order_then_fallback(self):
+        class Named(FakeProvider):
+            def __init__(self, source, result=None, error=None, supports_sentence=True):
+                super().__init__(result, error)
+                self.source, self.supports_sentence, self.calls = source, supports_sentence, 0
+
+            def sentence(self, *args):
+                self.calls += 1
+                if self.error:
+                    raise self.error
+                return self.result
+        cloud = Named("llm", error=TimeoutError())
+        local = Named("local_llm", "빵을 먹고 싶어요.")
+        self.assertEqual(generate_sentence(["eat", "bread"], [cloud, local])["source"], "local_llm")
+        broken = Named("local_llm", "피자 주세요.")
+        self.assertEqual(generate_sentence(["eat", "bread"], [None, broken])["source"], "fallback")
+        untrained = Named("local_llm", "빵을 먹고 싶어요.", supports_sentence=False)
+        result = generate_sentence(["eat", "bread"], [None, untrained])
+        self.assertEqual((result["source"], untrained.calls), ("local", 0))
 
 
 class ProviderTests(unittest.TestCase):
@@ -213,6 +284,22 @@ class ProviderTests(unittest.TestCase):
         self.assertEqual(timeout, 8)
         schema = request["text"]["format"]["schema"]
         self.assertEqual(schema["properties"]["ids"]["items"]["enum"], ["bread", "rice"])
+
+    def test_sentence_request_sends_only_labels_and_context(self):
+        observed = []
+
+        def transport(request, timeout):
+            observed.append(json.loads(request.data))
+            from io import BytesIO
+            return BytesIO(json.dumps({"status": "completed", "output": [{"type": "message", "content": [
+                {"type": "output_text", "text": '{"sentence":"빵 먹고 싶어요."}'}]}]}).encode())
+
+        provider = OpenAIProvider("test-key", "test-model", transport)
+        result = generate_sentence(["eat", "bread"], provider, "meal")
+        self.assertEqual((result["sentence"], result["source"]), ("빵 먹고 싶어요.", "llm"))
+        payload = json.loads(observed[0]["input"])
+        self.assertEqual(payload, {"selected": ["먹고 싶어요", "빵"], "context": "meal"})
+        self.assertFalse(observed[0]["store"])
 
     def test_refusal_or_incomplete_response_falls_back(self):
         from io import BytesIO

@@ -1,20 +1,17 @@
-"""Deterministic, history-aware ranking and bounded model assistance."""
+"""Model-led symbol recommendation with a personal-usage fallback (no semantic rules)."""
 
 from datetime import datetime, timezone
-import math
 
-from .vocabulary import BY_ID, STARTERS, VOCABULARY
+from .vocabulary import BY_ID, VOCABULARY
 
 
 # Model prompts stay far below the 2048-token local limit even with the Mulberry board.
 MODEL_CANDIDATE_LIMIT = 80
 
 
-# Personal usage. Every term saturates, so one heavily used symbol lifts its own rank without
-# flooding unrelated screens; a consistent choice overtakes untouched semantic matches
-# (worth ~10) after about four to five confirmations.
+# Personal usage is the only fallback signal. Every term saturates and is tied to a position in
+# the message, so one heavily used symbol does not flood unrelated screens.
 USAGE_HALF_LIFE_DAYS = 30
-FREQUENCY_WEIGHT = 1.0    # x log1p(uses): mild, also lets used Mulberry symbols into the board
 TRANSITION_WEIGHT = 12.0  # x n/(n+2): "what this person picks after the last tile"
 START_WEIGHT = 12.0       # x n/(n+2): first tile when nothing is selected
 PREFIX_WEIGHT = 6.0       # x n/(n+1): exact multi-tile prefix continuation
@@ -61,9 +58,8 @@ def usage_profile(history, now=None):
 
 
 def _apply_usage(scores, selected, usage):
-    for symbol_id, uses in usage.get("symbols", {}).items():
-        if symbol_id in scores:
-            scores[symbol_id] += FREQUENCY_WEIGHT * math.log1p(uses)
+    # Overall frequency (`symbols`) is not ranked: with no semantic scores beside it, one habit
+    # ("eat rice" x100) would lead every unrelated screen. Only position-specific use counts.
     if not selected:
         following, weight, smoothing = usage.get("starts", {}), START_WEIGHT, 2
     else:
@@ -78,36 +74,20 @@ def _apply_usage(scores, selected, usage):
 
 
 def score_symbols(selected, history=(), context="any", usage=None):
+    """Personal usage only: no hand-written semantic rules. Ties keep the fixed board order.
+
+    `context` is accepted for API compatibility; the model, not a rule table, interprets it.
+    """
     scores = {s["id"]: 0.0 for s in VOCABULARY if s["id"] not in selected}
-    for index, symbol_id in enumerate(STARTERS):
-        if symbol_id in scores:
-            scores[symbol_id] += (len(STARTERS) - index) * (2 if not selected else 0.12)
-    for position, previous_id in enumerate(selected):
-        previous = BY_ID[previous_id]
-        weight = 1 + position / max(len(selected), 1)
-        for candidate_id in scores:
-            candidate = BY_ID[candidate_id]
-            if candidate_id in previous["tags"]:
-                scores[candidate_id] += 8 * weight
-            if candidate["category"] in previous["tags"]:
-                scores[candidate_id] += 5 * weight
-            if previous_id in candidate["tags"]:
-                scores[candidate_id] += 4 * weight
-            if set(previous["tags"]) & set(candidate["tags"]):
-                scores[candidate_id] += weight
     # Only user-confirmed sequences contribute to personalisation.
     _apply_usage(scores, selected, usage if usage is not None else usage_profile(history))
-    context_categories = {"meal": {"food", "drink"}, "home": {"object", "place"}, "school": {"object"}}
-    for symbol_id in scores:
-        if BY_ID[symbol_id]["category"] in context_categories.get(context, set()):
-            scores[symbol_id] += 1
     return scores
 
 
 def _order(scores, category=None):
     # `category` is one of the 16 intent categories the board shows (vocabulary `categories`),
-    # not the semantic `category` field used for scoring. A symbol may belong to several.
-    # Stable tie order keeps motor location predictable between identical requests.
+    # not the semantic `category` field. A symbol may belong to several.
+    # Stable tie order (vocabulary file order) keeps motor location predictable.
     return sorted((i for i in scores if not category or category in BY_ID[i]["categories"]),
                   key=lambda i: -scores[i])
 
@@ -123,6 +103,28 @@ def _personal_next(selected, usage):
     return following
 
 
+def _related(selected):
+    """Vocabulary tag links to the selection, used only to choose which symbols the model sees.
+
+    This is retrieval, not ranking: the model orders the candidates, and the fallback board never
+    uses it. Later selections count more so the pool follows the latest tile.
+    """
+    related = {}
+    for position, previous_id in enumerate(selected):
+        previous = BY_ID[previous_id]
+        tags = set(previous["tags"])
+        weight = 1 + position
+        for candidate in VOCABULARY:
+            candidate_id = candidate["id"]
+            if candidate_id in selected:
+                continue
+            links = ((candidate_id in tags) + (candidate["category"] in tags)
+                     + (previous_id in candidate["tags"]) + bool(tags & set(candidate["tags"])))
+            if links:
+                related[candidate_id] = related.get(candidate_id, 0) + links * weight
+    return related
+
+
 def rank_symbols(selected, history=(), category=None, context="any", usage=None):
     return _order(score_symbols(selected, history, context, usage), category)
 
@@ -131,24 +133,25 @@ def model_candidates(selected, history=(), category=None, context="any", exclude
                      limit=MODEL_CANDIDATE_LIMIT, required=(), scores=None, usage=None):
     """Bounded allowed list shared by serving and training prompts.
 
-    Seats are filled in priority order, then shown to the model in score order:
-      1. symbols this person confirmed at this point of a message, so a strong
-         semantic match (e.g. every food after "eat") cannot push history out;
-      2. the core board (non-Mulberry), so "not", "more", "help" and the other
-         starters stay choosable however many Mulberry symbols share a tag;
-      3. Mulberry symbols with a positive score. Zero-score ones carry no signal
-         and would fill the prompt in file order ("angry_man", "ankle", "ant", ...).
-    The full vocabulary stays reachable through the deterministic board.
+    Seats are filled in priority order, and shown to the model in that order:
+      1. symbols this person confirmed at this point of a message, so tag links cannot push
+         history out;
+      2. the core board (non-Mulberry), so "not", "more", "help" and the other core words
+         stay choosable however many Mulberry symbols share a tag;
+      3. Mulberry symbols linked to the selection by vocabulary tags, strongest link first.
+         Unlinked ones carry no signal and would fill the prompt in file order.
+    The full vocabulary stays reachable through the board.
     """
     usage = usage_profile(history) if usage is None else usage
     scores = score_symbols(selected, history, context, usage) if scores is None else scores
     personal = _personal_next(selected, usage)
-    ordered = [i for i in _order(scores, category) if i not in excluded
-               and (not i.startswith("mulberry:") or scores[i] > 0)]
-    seated = set(([i for i in ordered if i in personal]
-                  + [i for i in ordered if i not in personal and not i.startswith("mulberry:")]
-                  + [i for i in ordered if i not in personal and i.startswith("mulberry:")])[:limit])
-    pool = [i for i in ordered if i in seated]
+    related = _related(selected)
+    ordered = [i for i in _order(scores, category) if i not in excluded]
+    first = [i for i in ordered if i in personal]
+    core = [i for i in ordered if i not in personal and not i.startswith("mulberry:")]
+    linked = sorted((i for i in ordered if i not in personal and i.startswith("mulberry:") and i in related),
+                    key=lambda i: -related[i])
+    pool = (first + core + linked)[:limit]
     pool += [i for i in required if i in BY_ID and i not in pool and i not in selected]
     return pool
 
