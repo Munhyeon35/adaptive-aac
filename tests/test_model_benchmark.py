@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from aac.local_model import local_messages
+from aac.local_model import local_messages, sentence_messages
 from scripts.benchmark_model import DeterministicEngine, load_cases, percentile, run_engine
 
 
@@ -65,7 +65,10 @@ class ModelBenchmarkTests(unittest.TestCase):
             path = Path(directory) / "test.jsonl"
             row = {"messages": local_messages(["eat"], [], ["bread"], "meal")
                    + [{"role": "assistant", "content": json.dumps({"ids": ["bread"]})}]}
-            path.write_text(json.dumps(row, ensure_ascii=False) + "\n", encoding="utf-8")
+            # Joint training splits interleave sentence rows; the recommendation benchmark skips them.
+            sentence = {"messages": sentence_messages(["eat"], "meal")
+                        + [{"role": "assistant", "content": json.dumps({"sentence": "먹고 싶어요."}, ensure_ascii=False)}]}
+            path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in (sentence, row)), encoding="utf-8")
             cases = load_cases(path)
         self.assertEqual(cases, [{"selected": ["eat"], "targets": ["bread"], "context": "meal"}])
         summary, _ = run_engine("deterministic", DeterministicEngine(), cases)

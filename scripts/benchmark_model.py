@@ -50,8 +50,11 @@ def load_cases(path):
         if not line.strip():
             continue
         messages = json.loads(line)["messages"]
+        target = json.loads(messages[-1]["content"])
+        if "ids" not in target:
+            continue  # Joint runs interleave sentence-task rows; this benchmark scores recommendations only.
         payload = json.loads(messages[1]["content"])
-        targets = json.loads(messages[-1]["content"])["ids"]
+        targets = target["ids"]
         context = payload.get("context", "any")
         if context not in ("any", "home", "school", "meal"):
             raise ValueError(f"Invalid context on line {number}")
