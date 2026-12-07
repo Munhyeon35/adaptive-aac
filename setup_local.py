@@ -15,10 +15,47 @@ from aac.runtime import select_backend, environment_dir, environment_python
 ROOT = Path(__file__).resolve().parent
 
 
+def install_shared(args):
+    """Set up the Transformers environment and install a shared adapter instead of training.
+
+    Shared adapters are PEFT (Transformers) adapters, so this path uses Transformers on every
+    computer, Apple Silicon included; serving follows the manifest's backend."""
+    archive = args.install_adapter.resolve()
+    if not archive.is_file():
+        print(f"Shared adapter not found: {archive}", file=sys.stderr)
+        return 1
+    if platform.system() == "Darwin" and platform.machine() == "x86_64" and sys.version_info >= (3, 13):
+        print("Intel Mac requires Python 3.11 or 3.12 for the PyTorch 2.2.2 wheels.", file=sys.stderr)
+        return 1
+    env_path = environment_dir("transformers")
+    python = environment_python(env_path)
+    env = dict(os.environ, HF_HOME=str(ROOT / "var/huggingface"), HF_HUB_DISABLE_TELEMETRY="1",
+               TOKENIZERS_PARALLELISM="false", PIP_DISABLE_PIP_VERSION_CHECK="1", PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
+    try:
+        if not python.exists():
+            if args.skip_install:
+                raise RuntimeError(f"{env_path.name} is missing; run without --skip-install first")
+            venv.EnvBuilder(with_pip=True).create(env_path)
+        if not args.skip_install:
+            print("Installing local transformers dependencies…", flush=True)
+            subprocess.run([str(python), "-m", "pip", "install", "--retries", "2", "--timeout", "30",
+                            "--cache-dir", str(ROOT / "var/pip-cache"), "-r", str(ROOT / "requirements-torch.txt")],
+                           cwd=ROOT, env=env, check=True)
+        subprocess.run([str(python), "-m", "scripts.shared_adapter", "install", str(archive), "--device", args.device],
+                       cwd=ROOT, env=env, check=True)
+    except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
+        print(f"Shared adapter was not installed: {error}\nNo new model was activated.", file=sys.stderr)
+        return 1
+    if args.serve:
+        os.execv(str(python), [str(python), str(ROOT / "run.py")])
+    print("Start with: python " + str(ROOT / "run.py"), flush=True)
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--iters", type=int, default=80)
-    parser.add_argument("--data", type=Path, help="Reviewed export JSON; defaults to synthetic template examples")
+    parser.add_argument("--data", type=Path, help="Reviewed export JSON; defaults to the synthetic development sequences")
     parser.add_argument("--prepare-only", action="store_true", help="Build data splits without downloading or training")
     parser.add_argument("--sentences", type=Path, nargs="?", const=ROOT / "data/sentences.synthetic.json",
                         help="Also train the sentence task (Transformers only) from synthetic targets; "
@@ -34,7 +71,13 @@ def main():
     parser.add_argument("--lora-layers", type=int, help="Adapt the last N layers, 0 = all (default 4)")
     parser.add_argument("--lora-targets", choices=("attention", "all"), help="q/v only, or all linear projections")
     parser.add_argument("--learning-rate", type=float, help="Transformers LoRA learning rate (default 1e-4)")
+    parser.add_argument("--final-fit", action="store_true",
+                        help="Also train on the test split (for an adapter to deploy or share); valid stays held out")
+    parser.add_argument("--install-adapter", type=Path, metavar="ZIP",
+                        help="Skip training: install a teammate's shared adapter (scripts/shared_adapter.py export)")
     args = parser.parse_args()
+    if args.install_adapter is not None:
+        return install_shared(args)
     if not 1 <= args.iters <= 10000:
         parser.error("--iters must be between 1 and 10000")
     if args.no_activate and args.serve:
@@ -54,12 +97,15 @@ def main():
         status()
         input_path = args.data
         if input_path is None:
-            from scripts.synthetic_data import synthetic_records
+            from scripts.synthetic_data import development_records
             input_path = run_dir / "source-synthetic.json"
-            input_path.write_text(json.dumps(synthetic_records(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            input_path.write_text(json.dumps(development_records(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         if args.sentences is not None and args.backend == "mlx":
             raise ValueError("--sentences is supported on the Transformers backend only.")
         manifest = prepare_splits(input_path, run_dir / "data", sentences_path=args.sentences)
+        if args.final_fit:
+            from scripts.local_dataset import merge_test_into_train
+            manifest = merge_test_into_train(run_dir / "data")
         print(f"Prepared data: {manifest['example_counts']}\nRun directory: {run_dir}", flush=True)
         if args.prepare_only:
             status(state="prepared_only")

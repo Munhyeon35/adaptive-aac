@@ -22,7 +22,7 @@ class TorchIntegrationTests(unittest.TestCase):
         from tokenizers.pre_tokenizers import WhitespaceSplit
         from transformers import PreTrainedTokenizerFast, Qwen2Config, Qwen2ForCausalLM
         from aac.local_model import LocalModelProvider
-        from aac.torch_model import load_model, generate_text
+        from aac.torch_model import PrefixCache, load_model, generate_text, rank_continuations
         from scripts.train_transformers import train_adapter
 
         with tempfile.TemporaryDirectory() as directory:
@@ -54,9 +54,26 @@ class TorchIntegrationTests(unittest.TestCase):
             self.assertTrue(any(not torch.equal(a, b) for a, b in zip(restored.state_dict().values(),
                                                                         plain.state_dict().values())))
             self.assertIsInstance(generate_text(restored, tokenizer, "user hello assistant", max_tokens=4), str)
+            # Ranking matches scoring each full continuation on its own, with and without the prefix cache.
+            prompt, continuations = "user hello assistant", ["world", "hello world", "world hello hello"]
+            def direct(text):
+                ids = tokenizer(prompt + " " + text, return_tensors="pt", add_special_tokens=False)["input_ids"]
+                start = len(tokenizer(prompt, add_special_tokens=False)["input_ids"])
+                with torch.inference_mode():
+                    logp = torch.log_softmax(restored(input_ids=ids).logits[0].float(), -1)
+                return sum(logp[j - 1, ids[0, j]].item() for j in range(start, ids.shape[1]))
+            expected = [direct(c) for c in continuations]
+            for cache in (None, PrefixCache()):
+                scores = rank_continuations(restored, tokenizer, prompt, continuations, prefix_cache=cache, prefix="user")
+                for score, value in zip(scores, expected):
+                    self.assertAlmostEqual(score, value, places=3)
+            self.assertEqual(rank_continuations(restored, tokenizer, prompt, continuations, top=1).count(None), 2)
             provider = LocalModelProvider(base, adapter, backend="transformers", device="cpu", timeout=60)
             try:
                 self.assertIsInstance(provider._generate(row["messages"][:-1]), str)
+                scores = provider._rank(row["messages"][:-1], ["world", "hello world"], "")
+                self.assertEqual(len(scores), 2)
+                self.assertTrue(all(isinstance(s, float) for s in scores))
             finally:
                 provider.close()
 

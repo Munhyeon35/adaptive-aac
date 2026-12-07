@@ -3241,6 +3241,2097 @@
    ],
    "context": "any",
    "sentence": "의자에서 쉬고 싶어요."
+  },
+  {
+   "symbols": [
+    "not",
+    "want",
+    "rice"
+   ],
+   "context": "any",
+   "sentence": "밥은 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "want",
+    "rice",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "밥은 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "rice"
+   ],
+   "context": "any",
+   "sentence": "밥은 싫어요."
+  },
+  {
+   "symbols": [
+    "rice",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "밥은 싫어요."
+  },
+  {
+   "symbols": [
+    "no",
+    "rice"
+   ],
+   "context": "any",
+   "sentence": "아니요, 밥은 싫어요."
+  },
+  {
+   "symbols": [
+    "rice",
+    "not",
+    "like"
+   ],
+   "context": "any",
+   "sentence": "밥은 좋아하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "want",
+    "bread"
+   ],
+   "context": "any",
+   "sentence": "빵은 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "want",
+    "bread",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "빵은 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "bread"
+   ],
+   "context": "any",
+   "sentence": "빵은 싫어요."
+  },
+  {
+   "symbols": [
+    "bread",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "빵은 싫어요."
+  },
+  {
+   "symbols": [
+    "no",
+    "bread"
+   ],
+   "context": "any",
+   "sentence": "아니요, 빵은 싫어요."
+  },
+  {
+   "symbols": [
+    "bread",
+    "not",
+    "like"
+   ],
+   "context": "any",
+   "sentence": "빵은 좋아하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "want",
+    "snack"
+   ],
+   "context": "any",
+   "sentence": "과자는 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "want",
+    "snack",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "과자는 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "snack"
+   ],
+   "context": "any",
+   "sentence": "과자는 싫어요."
+  },
+  {
+   "symbols": [
+    "snack",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "과자는 싫어요."
+  },
+  {
+   "symbols": [
+    "no",
+    "snack"
+   ],
+   "context": "any",
+   "sentence": "아니요, 과자는 싫어요."
+  },
+  {
+   "symbols": [
+    "snack",
+    "not",
+    "like"
+   ],
+   "context": "any",
+   "sentence": "과자는 좋아하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "want",
+    "apple"
+   ],
+   "context": "any",
+   "sentence": "사과는 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "want",
+    "apple",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "사과는 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "apple"
+   ],
+   "context": "any",
+   "sentence": "사과는 싫어요."
+  },
+  {
+   "symbols": [
+    "apple",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "사과는 싫어요."
+  },
+  {
+   "symbols": [
+    "no",
+    "apple"
+   ],
+   "context": "any",
+   "sentence": "아니요, 사과는 싫어요."
+  },
+  {
+   "symbols": [
+    "apple",
+    "not",
+    "like"
+   ],
+   "context": "any",
+   "sentence": "사과는 좋아하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "want",
+    "banana"
+   ],
+   "context": "any",
+   "sentence": "바나나는 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "want",
+    "banana",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "바나나는 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "banana"
+   ],
+   "context": "any",
+   "sentence": "바나나는 싫어요."
+  },
+  {
+   "symbols": [
+    "banana",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "바나나는 싫어요."
+  },
+  {
+   "symbols": [
+    "no",
+    "banana"
+   ],
+   "context": "any",
+   "sentence": "아니요, 바나나는 싫어요."
+  },
+  {
+   "symbols": [
+    "banana",
+    "not",
+    "like"
+   ],
+   "context": "any",
+   "sentence": "바나나는 좋아하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "want",
+    "noodles"
+   ],
+   "context": "any",
+   "sentence": "국수는 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "want",
+    "noodles",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "국수는 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "noodles"
+   ],
+   "context": "any",
+   "sentence": "국수는 싫어요."
+  },
+  {
+   "symbols": [
+    "noodles",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "국수는 싫어요."
+  },
+  {
+   "symbols": [
+    "no",
+    "noodles"
+   ],
+   "context": "any",
+   "sentence": "아니요, 국수는 싫어요."
+  },
+  {
+   "symbols": [
+    "noodles",
+    "not",
+    "like"
+   ],
+   "context": "any",
+   "sentence": "국수는 좋아하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "want",
+    "soup"
+   ],
+   "context": "any",
+   "sentence": "국은 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "want",
+    "soup",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "국은 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "soup"
+   ],
+   "context": "any",
+   "sentence": "국은 싫어요."
+  },
+  {
+   "symbols": [
+    "soup",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "국은 싫어요."
+  },
+  {
+   "symbols": [
+    "no",
+    "soup"
+   ],
+   "context": "any",
+   "sentence": "아니요, 국은 싫어요."
+  },
+  {
+   "symbols": [
+    "soup",
+    "not",
+    "like"
+   ],
+   "context": "any",
+   "sentence": "국은 좋아하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "want",
+    "egg"
+   ],
+   "context": "any",
+   "sentence": "달걀은 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "want",
+    "egg",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "달걀은 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "egg"
+   ],
+   "context": "any",
+   "sentence": "달걀은 싫어요."
+  },
+  {
+   "symbols": [
+    "egg",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "달걀은 싫어요."
+  },
+  {
+   "symbols": [
+    "no",
+    "egg"
+   ],
+   "context": "any",
+   "sentence": "아니요, 달걀은 싫어요."
+  },
+  {
+   "symbols": [
+    "egg",
+    "not",
+    "like"
+   ],
+   "context": "any",
+   "sentence": "달걀은 좋아하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "want",
+    "mulberry:carrot"
+   ],
+   "context": "any",
+   "sentence": "당근은 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:carrot",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "당근은 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "mulberry:carrot"
+   ],
+   "context": "any",
+   "sentence": "당근은 싫어요."
+  },
+  {
+   "symbols": [
+    "mulberry:carrot",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "당근은 싫어요."
+  },
+  {
+   "symbols": [
+    "no",
+    "mulberry:carrot"
+   ],
+   "context": "any",
+   "sentence": "아니요, 당근은 싫어요."
+  },
+  {
+   "symbols": [
+    "mulberry:carrot",
+    "not",
+    "like"
+   ],
+   "context": "any",
+   "sentence": "당근은 좋아하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "want",
+    "mulberry:cake"
+   ],
+   "context": "any",
+   "sentence": "케이크는 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:cake",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "케이크는 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "mulberry:cake"
+   ],
+   "context": "any",
+   "sentence": "케이크는 싫어요."
+  },
+  {
+   "symbols": [
+    "mulberry:cake",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "케이크는 싫어요."
+  },
+  {
+   "symbols": [
+    "no",
+    "mulberry:cake"
+   ],
+   "context": "any",
+   "sentence": "아니요, 케이크는 싫어요."
+  },
+  {
+   "symbols": [
+    "mulberry:cake",
+    "not",
+    "like"
+   ],
+   "context": "any",
+   "sentence": "케이크는 좋아하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "want",
+    "water"
+   ],
+   "context": "any",
+   "sentence": "물은 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "want",
+    "water",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "물은 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "water"
+   ],
+   "context": "any",
+   "sentence": "물은 싫어요."
+  },
+  {
+   "symbols": [
+    "water",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "물은 싫어요."
+  },
+  {
+   "symbols": [
+    "no",
+    "water"
+   ],
+   "context": "any",
+   "sentence": "아니요, 물은 싫어요."
+  },
+  {
+   "symbols": [
+    "water",
+    "not",
+    "like"
+   ],
+   "context": "any",
+   "sentence": "물은 좋아하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "want",
+    "milk"
+   ],
+   "context": "any",
+   "sentence": "우유는 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "want",
+    "milk",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "우유는 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "milk"
+   ],
+   "context": "any",
+   "sentence": "우유는 싫어요."
+  },
+  {
+   "symbols": [
+    "milk",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "우유는 싫어요."
+  },
+  {
+   "symbols": [
+    "no",
+    "milk"
+   ],
+   "context": "any",
+   "sentence": "아니요, 우유는 싫어요."
+  },
+  {
+   "symbols": [
+    "milk",
+    "not",
+    "like"
+   ],
+   "context": "any",
+   "sentence": "우유는 좋아하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "want",
+    "juice"
+   ],
+   "context": "any",
+   "sentence": "주스는 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "want",
+    "juice",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "주스는 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "juice"
+   ],
+   "context": "any",
+   "sentence": "주스는 싫어요."
+  },
+  {
+   "symbols": [
+    "juice",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "주스는 싫어요."
+  },
+  {
+   "symbols": [
+    "no",
+    "juice"
+   ],
+   "context": "any",
+   "sentence": "아니요, 주스는 싫어요."
+  },
+  {
+   "symbols": [
+    "juice",
+    "not",
+    "like"
+   ],
+   "context": "any",
+   "sentence": "주스는 좋아하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "want",
+    "tea"
+   ],
+   "context": "any",
+   "sentence": "차는 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "want",
+    "tea",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "차는 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "tea"
+   ],
+   "context": "any",
+   "sentence": "차는 싫어요."
+  },
+  {
+   "symbols": [
+    "tea",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "차는 싫어요."
+  },
+  {
+   "symbols": [
+    "no",
+    "tea"
+   ],
+   "context": "any",
+   "sentence": "아니요, 차는 싫어요."
+  },
+  {
+   "symbols": [
+    "tea",
+    "not",
+    "like"
+   ],
+   "context": "any",
+   "sentence": "차는 좋아하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "want",
+    "toy"
+   ],
+   "context": "any",
+   "sentence": "장난감은 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "want",
+    "toy",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "장난감은 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "toy"
+   ],
+   "context": "any",
+   "sentence": "장난감은 싫어요."
+  },
+  {
+   "symbols": [
+    "toy",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "장난감은 싫어요."
+  },
+  {
+   "symbols": [
+    "no",
+    "toy"
+   ],
+   "context": "any",
+   "sentence": "아니요, 장난감은 싫어요."
+  },
+  {
+   "symbols": [
+    "toy",
+    "not",
+    "like"
+   ],
+   "context": "any",
+   "sentence": "장난감은 좋아하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "want",
+    "book"
+   ],
+   "context": "any",
+   "sentence": "책은 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "want",
+    "book",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "책은 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "book"
+   ],
+   "context": "any",
+   "sentence": "책은 싫어요."
+  },
+  {
+   "symbols": [
+    "book",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "책은 싫어요."
+  },
+  {
+   "symbols": [
+    "no",
+    "book"
+   ],
+   "context": "any",
+   "sentence": "아니요, 책은 싫어요."
+  },
+  {
+   "symbols": [
+    "book",
+    "not",
+    "like"
+   ],
+   "context": "any",
+   "sentence": "책은 좋아하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "want",
+    "phone"
+   ],
+   "context": "any",
+   "sentence": "휴대폰은 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "want",
+    "phone",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "휴대폰은 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "phone"
+   ],
+   "context": "any",
+   "sentence": "휴대폰은 싫어요."
+  },
+  {
+   "symbols": [
+    "phone",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "휴대폰은 싫어요."
+  },
+  {
+   "symbols": [
+    "no",
+    "phone"
+   ],
+   "context": "any",
+   "sentence": "아니요, 휴대폰은 싫어요."
+  },
+  {
+   "symbols": [
+    "phone",
+    "not",
+    "like"
+   ],
+   "context": "any",
+   "sentence": "휴대폰은 좋아하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "want",
+    "blanket"
+   ],
+   "context": "any",
+   "sentence": "담요는 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "want",
+    "blanket",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "담요는 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "blanket"
+   ],
+   "context": "any",
+   "sentence": "담요는 싫어요."
+  },
+  {
+   "symbols": [
+    "blanket",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "담요는 싫어요."
+  },
+  {
+   "symbols": [
+    "no",
+    "blanket"
+   ],
+   "context": "any",
+   "sentence": "아니요, 담요는 싫어요."
+  },
+  {
+   "symbols": [
+    "blanket",
+    "not",
+    "like"
+   ],
+   "context": "any",
+   "sentence": "담요는 좋아하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "want",
+    "fan"
+   ],
+   "context": "any",
+   "sentence": "선풍기는 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "want",
+    "fan",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "선풍기는 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "fan"
+   ],
+   "context": "any",
+   "sentence": "선풍기는 싫어요."
+  },
+  {
+   "symbols": [
+    "fan",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "선풍기는 싫어요."
+  },
+  {
+   "symbols": [
+    "no",
+    "fan"
+   ],
+   "context": "any",
+   "sentence": "아니요, 선풍기는 싫어요."
+  },
+  {
+   "symbols": [
+    "fan",
+    "not",
+    "like"
+   ],
+   "context": "any",
+   "sentence": "선풍기는 좋아하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "want",
+    "mulberry:ball"
+   ],
+   "context": "any",
+   "sentence": "공은 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:ball",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "공은 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "mulberry:ball"
+   ],
+   "context": "any",
+   "sentence": "공은 싫어요."
+  },
+  {
+   "symbols": [
+    "mulberry:ball",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "공은 싫어요."
+  },
+  {
+   "symbols": [
+    "no",
+    "mulberry:ball"
+   ],
+   "context": "any",
+   "sentence": "아니요, 공은 싫어요."
+  },
+  {
+   "symbols": [
+    "mulberry:ball",
+    "not",
+    "like"
+   ],
+   "context": "any",
+   "sentence": "공은 좋아하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "eat",
+    "rice"
+   ],
+   "context": "meal",
+   "sentence": "밥은 먹고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "no",
+    "eat",
+    "rice"
+   ],
+   "context": "meal",
+   "sentence": "아니요, 밥은 먹고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "rice",
+    "stop"
+   ],
+   "context": "meal",
+   "sentence": "밥은 그만 먹을래요."
+  },
+  {
+   "symbols": [
+    "want",
+    "rice",
+    "more"
+   ],
+   "context": "meal",
+   "sentence": "밥 더 주세요."
+  },
+  {
+   "symbols": [
+    "not",
+    "eat",
+    "bread"
+   ],
+   "context": "meal",
+   "sentence": "빵은 먹고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "bread",
+    "not"
+   ],
+   "context": "meal",
+   "sentence": "빵은 안 먹을래요."
+  },
+  {
+   "symbols": [
+    "no",
+    "eat",
+    "bread"
+   ],
+   "context": "meal",
+   "sentence": "아니요, 빵은 먹고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "bread",
+    "stop"
+   ],
+   "context": "meal",
+   "sentence": "빵은 그만 먹을래요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "bread",
+    "more"
+   ],
+   "context": "meal",
+   "sentence": "빵 더 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "want",
+    "bread",
+    "more"
+   ],
+   "context": "meal",
+   "sentence": "빵 더 주세요."
+  },
+  {
+   "symbols": [
+    "not",
+    "eat",
+    "snack"
+   ],
+   "context": "meal",
+   "sentence": "과자는 먹고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "snack",
+    "not"
+   ],
+   "context": "meal",
+   "sentence": "과자는 안 먹을래요."
+  },
+  {
+   "symbols": [
+    "no",
+    "eat",
+    "snack"
+   ],
+   "context": "meal",
+   "sentence": "아니요, 과자는 먹고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "snack",
+    "stop"
+   ],
+   "context": "meal",
+   "sentence": "과자는 그만 먹을래요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "snack",
+    "more"
+   ],
+   "context": "meal",
+   "sentence": "과자 더 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "want",
+    "snack",
+    "more"
+   ],
+   "context": "meal",
+   "sentence": "과자 더 주세요."
+  },
+  {
+   "symbols": [
+    "not",
+    "eat",
+    "apple"
+   ],
+   "context": "meal",
+   "sentence": "사과는 먹고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "apple",
+    "not"
+   ],
+   "context": "meal",
+   "sentence": "사과는 안 먹을래요."
+  },
+  {
+   "symbols": [
+    "no",
+    "eat",
+    "apple"
+   ],
+   "context": "meal",
+   "sentence": "아니요, 사과는 먹고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "apple",
+    "stop"
+   ],
+   "context": "meal",
+   "sentence": "사과는 그만 먹을래요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "apple",
+    "more"
+   ],
+   "context": "meal",
+   "sentence": "사과 더 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "want",
+    "apple",
+    "more"
+   ],
+   "context": "meal",
+   "sentence": "사과 더 주세요."
+  },
+  {
+   "symbols": [
+    "not",
+    "eat",
+    "banana"
+   ],
+   "context": "meal",
+   "sentence": "바나나는 먹고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "banana",
+    "not"
+   ],
+   "context": "meal",
+   "sentence": "바나나는 안 먹을래요."
+  },
+  {
+   "symbols": [
+    "no",
+    "eat",
+    "banana"
+   ],
+   "context": "meal",
+   "sentence": "아니요, 바나나는 먹고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "banana",
+    "stop"
+   ],
+   "context": "meal",
+   "sentence": "바나나는 그만 먹을래요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "banana",
+    "more"
+   ],
+   "context": "meal",
+   "sentence": "바나나 더 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "want",
+    "banana",
+    "more"
+   ],
+   "context": "meal",
+   "sentence": "바나나 더 주세요."
+  },
+  {
+   "symbols": [
+    "not",
+    "eat",
+    "noodles"
+   ],
+   "context": "meal",
+   "sentence": "국수는 먹고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "noodles",
+    "not"
+   ],
+   "context": "meal",
+   "sentence": "국수는 안 먹을래요."
+  },
+  {
+   "symbols": [
+    "no",
+    "eat",
+    "noodles"
+   ],
+   "context": "meal",
+   "sentence": "아니요, 국수는 먹고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "noodles",
+    "stop"
+   ],
+   "context": "meal",
+   "sentence": "국수는 그만 먹을래요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "noodles",
+    "more"
+   ],
+   "context": "meal",
+   "sentence": "국수 더 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "want",
+    "noodles",
+    "more"
+   ],
+   "context": "meal",
+   "sentence": "국수 더 주세요."
+  },
+  {
+   "symbols": [
+    "not",
+    "eat",
+    "soup"
+   ],
+   "context": "meal",
+   "sentence": "국은 먹고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "soup",
+    "not"
+   ],
+   "context": "meal",
+   "sentence": "국은 안 먹을래요."
+  },
+  {
+   "symbols": [
+    "no",
+    "eat",
+    "soup"
+   ],
+   "context": "meal",
+   "sentence": "아니요, 국은 먹고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "soup",
+    "stop"
+   ],
+   "context": "meal",
+   "sentence": "국은 그만 먹을래요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "soup",
+    "more"
+   ],
+   "context": "meal",
+   "sentence": "국 더 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "want",
+    "soup",
+    "more"
+   ],
+   "context": "meal",
+   "sentence": "국 더 주세요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "egg",
+    "not"
+   ],
+   "context": "meal",
+   "sentence": "달걀은 안 먹을래요."
+  },
+  {
+   "symbols": [
+    "no",
+    "eat",
+    "egg"
+   ],
+   "context": "meal",
+   "sentence": "아니요, 달걀은 먹고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "egg",
+    "stop"
+   ],
+   "context": "meal",
+   "sentence": "달걀은 그만 먹을래요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "egg",
+    "more"
+   ],
+   "context": "meal",
+   "sentence": "달걀 더 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "want",
+    "egg",
+    "more"
+   ],
+   "context": "meal",
+   "sentence": "달걀 더 주세요."
+  },
+  {
+   "symbols": [
+    "not",
+    "eat",
+    "mulberry:carrot"
+   ],
+   "context": "meal",
+   "sentence": "당근은 먹고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "no",
+    "eat",
+    "mulberry:carrot"
+   ],
+   "context": "meal",
+   "sentence": "아니요, 당근은 먹고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "mulberry:carrot",
+    "stop"
+   ],
+   "context": "meal",
+   "sentence": "당근은 그만 먹을래요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "mulberry:carrot",
+    "more"
+   ],
+   "context": "meal",
+   "sentence": "당근 더 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:carrot",
+    "more"
+   ],
+   "context": "meal",
+   "sentence": "당근 더 주세요."
+  },
+  {
+   "symbols": [
+    "not",
+    "eat",
+    "mulberry:cake"
+   ],
+   "context": "meal",
+   "sentence": "케이크는 먹고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "mulberry:cake",
+    "not"
+   ],
+   "context": "meal",
+   "sentence": "케이크는 안 먹을래요."
+  },
+  {
+   "symbols": [
+    "no",
+    "eat",
+    "mulberry:cake"
+   ],
+   "context": "meal",
+   "sentence": "아니요, 케이크는 먹고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "mulberry:cake",
+    "stop"
+   ],
+   "context": "meal",
+   "sentence": "케이크는 그만 먹을래요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "mulberry:cake",
+    "more"
+   ],
+   "context": "meal",
+   "sentence": "케이크 더 먹고 싶어요."
+  },
+  {
+   "symbols": [
+    "want",
+    "mulberry:cake",
+    "more"
+   ],
+   "context": "meal",
+   "sentence": "케이크 더 주세요."
+  },
+  {
+   "symbols": [
+    "not",
+    "drink",
+    "water"
+   ],
+   "context": "meal",
+   "sentence": "물은 마시고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "drink",
+    "water",
+    "not"
+   ],
+   "context": "meal",
+   "sentence": "물은 안 마실래요."
+  },
+  {
+   "symbols": [
+    "water",
+    "stop"
+   ],
+   "context": "meal",
+   "sentence": "물은 그만 마실래요."
+  },
+  {
+   "symbols": [
+    "want",
+    "water",
+    "more"
+   ],
+   "context": "meal",
+   "sentence": "물 더 주세요."
+  },
+  {
+   "symbols": [
+    "not",
+    "drink",
+    "milk"
+   ],
+   "context": "meal",
+   "sentence": "우유는 마시고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "drink",
+    "milk",
+    "not"
+   ],
+   "context": "meal",
+   "sentence": "우유는 안 마실래요."
+  },
+  {
+   "symbols": [
+    "milk",
+    "stop"
+   ],
+   "context": "meal",
+   "sentence": "우유는 그만 마실래요."
+  },
+  {
+   "symbols": [
+    "want",
+    "milk",
+    "more"
+   ],
+   "context": "meal",
+   "sentence": "우유 더 주세요."
+  },
+  {
+   "symbols": [
+    "not",
+    "drink",
+    "juice"
+   ],
+   "context": "meal",
+   "sentence": "주스는 마시고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "drink",
+    "juice",
+    "not"
+   ],
+   "context": "meal",
+   "sentence": "주스는 안 마실래요."
+  },
+  {
+   "symbols": [
+    "juice",
+    "stop"
+   ],
+   "context": "meal",
+   "sentence": "주스는 그만 마실래요."
+  },
+  {
+   "symbols": [
+    "want",
+    "juice",
+    "more"
+   ],
+   "context": "meal",
+   "sentence": "주스 더 주세요."
+  },
+  {
+   "symbols": [
+    "not",
+    "drink",
+    "tea"
+   ],
+   "context": "meal",
+   "sentence": "차는 마시고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "drink",
+    "tea",
+    "not"
+   ],
+   "context": "meal",
+   "sentence": "차는 안 마실래요."
+  },
+  {
+   "symbols": [
+    "tea",
+    "stop"
+   ],
+   "context": "meal",
+   "sentence": "차는 그만 마실래요."
+  },
+  {
+   "symbols": [
+    "want",
+    "tea",
+    "more"
+   ],
+   "context": "meal",
+   "sentence": "차 더 주세요."
+  },
+  {
+   "symbols": [
+    "not",
+    "play",
+    "toy"
+   ],
+   "context": "any",
+   "sentence": "장난감을 가지고 놀고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "play",
+    "book"
+   ],
+   "context": "any",
+   "sentence": "책을 가지고 놀고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "play",
+    "phone"
+   ],
+   "context": "any",
+   "sentence": "휴대폰을 가지고 놀고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "play",
+    "blanket"
+   ],
+   "context": "any",
+   "sentence": "담요를 가지고 놀고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "play",
+    "fan"
+   ],
+   "context": "any",
+   "sentence": "선풍기를 가지고 놀고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "play",
+    "mulberry:ball"
+   ],
+   "context": "any",
+   "sentence": "공을 가지고 놀고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "go",
+    "school"
+   ],
+   "context": "any",
+   "sentence": "학교에 가고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "go",
+    "school",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "학교에 안 갈래요."
+  },
+  {
+   "symbols": [
+    "no",
+    "go",
+    "school"
+   ],
+   "context": "any",
+   "sentence": "아니요, 학교에 가고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "go",
+    "hospital",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "병원에 안 갈래요."
+  },
+  {
+   "symbols": [
+    "no",
+    "go",
+    "hospital"
+   ],
+   "context": "any",
+   "sentence": "아니요, 병원에 가고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "go",
+    "bed"
+   ],
+   "context": "any",
+   "sentence": "침대에 가고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "go",
+    "bed",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "침대에 안 갈래요."
+  },
+  {
+   "symbols": [
+    "no",
+    "go",
+    "bed"
+   ],
+   "context": "any",
+   "sentence": "아니요, 침대에 가고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "go",
+    "outside"
+   ],
+   "context": "any",
+   "sentence": "밖에 가고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "go",
+    "outside",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "밖에 안 갈래요."
+  },
+  {
+   "symbols": [
+    "no",
+    "go",
+    "outside"
+   ],
+   "context": "any",
+   "sentence": "아니요, 밖에 가고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "go",
+    "bathroom"
+   ],
+   "context": "any",
+   "sentence": "화장실에 가고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "go",
+    "bathroom",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "화장실에 안 갈래요."
+  },
+  {
+   "symbols": [
+    "no",
+    "go",
+    "bathroom"
+   ],
+   "context": "any",
+   "sentence": "아니요, 화장실에 가고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "eat",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "먹고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "no",
+    "eat"
+   ],
+   "context": "any",
+   "sentence": "아니요, 먹고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "play",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "놀고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "no",
+    "play"
+   ],
+   "context": "any",
+   "sentence": "아니요, 놀고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "rest",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "쉬고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "no",
+    "rest"
+   ],
+   "context": "any",
+   "sentence": "아니요, 쉬고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "go_out",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "밖에 나가고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "no",
+    "go_out"
+   ],
+   "context": "any",
+   "sentence": "아니요, 밖에 나가고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "go_home",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "집에 가고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "no",
+    "go_home"
+   ],
+   "context": "any",
+   "sentence": "아니요, 집에 가고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "want"
+   ],
+   "context": "any",
+   "sentence": "원하지 않아요."
+  },
+  {
+   "symbols": [
+    "want",
+    "not"
+   ],
+   "context": "any",
+   "sentence": "원하지 않아요."
+  },
+  {
+   "symbols": [
+    "no",
+    "want"
+   ],
+   "context": "any",
+   "sentence": "아니요, 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "not",
+    "like"
+   ],
+   "context": "any",
+   "sentence": "좋아하지 않아요."
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "not",
+    "want",
+    "juice"
+   ],
+   "context": "any",
+   "sentence": "엄마, 주스는 원하지 않아요."
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "not",
+    "eat",
+    "soup"
+   ],
+   "context": "any",
+   "sentence": "아빠, 국은 먹고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "mulberry:teacher_1a",
+    "not",
+    "go",
+    "outside"
+   ],
+   "context": "school",
+   "sentence": "선생님, 밖에 가고 싶지 않아요."
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "want",
+    "water"
+   ],
+   "context": "any",
+   "sentence": "엄마, 물 주세요."
+  },
+  {
+   "symbols": [
+    "mulberry:mum_parent",
+    "want",
+    "juice"
+   ],
+   "context": "any",
+   "sentence": "엄마, 주스 주세요."
+  },
+  {
+   "symbols": [
+    "mulberry:dad_parent",
+    "want",
+    "snack"
+   ],
+   "context": "any",
+   "sentence": "아빠, 과자 주세요."
+  },
+  {
+   "symbols": [
+    "mulberry:parents",
+    "help"
+   ],
+   "context": "any",
+   "sentence": "부모님, 도와주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "rice"
+   ],
+   "context": "any",
+   "sentence": "밥 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "bread"
+   ],
+   "context": "any",
+   "sentence": "빵 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "apple"
+   ],
+   "context": "any",
+   "sentence": "사과 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "banana"
+   ],
+   "context": "any",
+   "sentence": "바나나 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "noodles"
+   ],
+   "context": "any",
+   "sentence": "국수 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "soup"
+   ],
+   "context": "any",
+   "sentence": "국 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "egg"
+   ],
+   "context": "any",
+   "sentence": "달걀 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "milk"
+   ],
+   "context": "any",
+   "sentence": "우유 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "juice"
+   ],
+   "context": "any",
+   "sentence": "주스 주세요."
+  },
+  {
+   "symbols": [
+    "want",
+    "tea"
+   ],
+   "context": "any",
+   "sentence": "차 주세요."
   }
  ]
 }

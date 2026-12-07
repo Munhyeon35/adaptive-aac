@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import random
 
-from aac.local_model import local_messages, sentence_messages
+from aac.local_model import RECOMMEND_PROMPT_VERSION, local_messages, prompt_id, sentence_messages
 from aac.prediction import model_candidates
 from aac.sentences import validate_sentence
 from aac.vocabulary import BY_ID, validate_ids
@@ -14,7 +14,7 @@ from aac.vocabulary import BY_ID, validate_ids
 CONTEXTS = ("any", "home", "school", "meal")
 
 
-def build_examples(records):
+def build_examples(records, version=RECOMMEND_PROMPT_VERSION):
     grouped = {}
     for record in records:
         sequence = validate_ids(record["symbols"], allow_empty=False)
@@ -22,17 +22,18 @@ def build_examples(records):
         if context not in ("any", "home", "school", "meal"):
             raise ValueError("Invalid context")
         for index, next_id in enumerate(sequence):
-            targets = grouped.setdefault((tuple(sequence[:index]), context), [])
-            if next_id not in targets:
-                targets.append(next_id)
-    for (selected, context), targets in grouped.items():
+            counts = grouped.setdefault((tuple(sequence[:index]), context), {})
+            counts[next_id] = counts.get(next_id, 0) + 1
+    for (selected, context), counts in grouped.items():
+        # A partial intention can have several correct next choices: the most frequent first
+        # (ties keep first-seen order), at most six, as the model returns at most six.
+        targets = sorted(counts, key=lambda i: -counts[i])[:6]
         # Same bounded allowed list as serving. Targets are always included so reviewed
         # Mulberry choices remain learnable; local_messages sorts IDs, so no position leak.
-        targets = targets[:6]
         allowed = model_candidates(list(selected), context=context, required=targets)
-        messages = local_messages(list(selected), [], allowed, context)
-        # A partial intention can have several correct next choices.
-        yield {"messages": messages + [{"role": "assistant", "content": json.dumps({"ids": targets})}]}
+        messages = local_messages(list(selected), [], allowed, context, version=version)
+        answer = [prompt_id(i) for i in targets] if version == 2 else targets
+        yield {"messages": messages + [{"role": "assistant", "content": json.dumps({"ids": answer})}]}
 
 
 def _labels(symbols):
@@ -138,7 +139,25 @@ def prepare_splits(input_path, output_dir, seed=42, sentences_path=None):
                 "example_counts": {k: len(v) for k, v in outputs.items()}, "shared_prompts_removed": dropped,
                 "sha256": hashes,
                 "tasks": ["recommend", "sentence"] if sentences_path is not None else ["recommend"],
+                "recommend_prompt": RECOMMEND_PROMPT_VERSION,
                 "sentence_source": sentence_kind, "sentence_counts": sentence_counts,
                 "notice": "Development-only split by first two symbols, not a participant-held-out clinical evaluation."}
     (output / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return manifest
+
+
+def merge_test_into_train(output_dir):
+    """Final fit for a deployed adapter: test prompts join training once a recipe has been judged on
+    a held-out run. Valid stays out, so validation loss still tracks unseen prompts; test metrics of
+    the run become in-sample, and the manifest says so."""
+    output_dir = Path(output_dir)
+    train, test = output_dir / "train.jsonl", output_dir / "test.jsonl"
+    with train.open("a", encoding="utf-8") as handle:
+        handle.write(test.read_text(encoding="utf-8"))
+    manifest_path = output_dir / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["final_fit"] = ("test prompts merged into train for a deployed adapter; this run's test metrics are "
+                             "in-sample, valid stays held out")
+    manifest["example_counts"]["train"] = len(train.read_text(encoding="utf-8").splitlines())
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return manifest

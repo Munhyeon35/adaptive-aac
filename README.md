@@ -68,7 +68,7 @@ python setup_local.py --serve
 
 Windows·Linux는 우선 x86-64 환경을 대상으로 합니다. CUDA 사용 여부는 설치된 PyTorch와 드라이버로 판별합니다. CUDA를 사용하려면 [공식 PyTorch 설치 안내](https://pytorch.org/get-started/locally/)에 맞는 빌드를 `.venv-torch`에 설치해야 할 수 있습니다. CPU 학습은 GPU보다 느리고, FP32 모델은 4비트 모델보다 메모리를 더 사용합니다. 설치와 CUDA 문제 해결은 [로컬 모델 안내](docs/local-model.md)를 확인하세요.
 
-학습 자료는 `scripts/synthetic_data.py`가 만드는 합성 문장 템플릿입니다. 실제 사용 기록을 자동으로 읽지 않습니다. MLX 어댑터와 PEFT 어댑터는 서로 다른 형식이며, 다른 사람이 clone하면 자신의 백엔드에서 새로 학습합니다. 현재 학습 가중치를 배포하는 기능은 포함하지 않습니다.
+다음 그림 추천 학습 자료는 `scripts/synthetic_data.py`의 `development_records()`가 모읍니다. 직접 작성한 합성 그림 순서(`data/recommend.synthetic.json`: 사람·감정·시간·질문·생활 루틴·인사 등), 합성 문장 데이터의 선택 순서, 명시적 템플릿을 합칩니다. 템플릿은 핵심 어휘만 씁니다(Mulberry 음식·장소 하나마다 한 줄씩 만들던 템플릿 때문에 "먹고 싶어요" 다음 정답이 설탕·와인 같은 그림으로 채워졌습니다). 정답 목록은 빈도순이라, 직접 쓴 순서는 흔한 답(밥, 빵, 물 …)을 여러 번 넣어 앞에 오게 합니다. 실제 사용 기록을 자동으로 읽지 않습니다. MLX 어댑터와 PEFT 어댑터는 서로 다른 형식입니다. 학습하지 않고 팀원이 학습한 Transformers(PEFT) 어댑터를 받아 쓸 수도 있습니다(아래 "학습한 어댑터 공유").
 
 모델과 어댑터는 `var/`, 패키지는 `.venv-mlx/` 또는 `.venv-torch/`에 저장합니다. 모두 Git에서 제외됩니다. 실행마다 별도의 `var/local-runs/<실행 ID>/`가 생겨 학습 로그, 패키지 버전, 모델 리비전, 데이터 분리 해시, 학습 전후 지표를 보존합니다. 실패하면 중단하고 새 모델을 활성화하지 않습니다. 저장된 어댑터로 유효한 추천을 최소 한 건 생성해야 활성화하며, 이는 품질이나 효과가 검증되었다는 뜻이 아닙니다.
 
@@ -94,7 +94,23 @@ python setup_local.py --backend transformers --device cpu --no-activate
 python setup_local.py --backend transformers --device cpu --training lora --sentences --no-activate
 ```
 
-`--sentences`는 `data/sentences.synthetic.json`(직접 작성한 합성 문장)만으로 문장 예제를 만듭니다. 규칙으로 만든 템플릿 문장은 더 이상 섞지 않습니다. 학습 후 `after-sentences.json`에 문장 검증 통과율이 기록되고, 학습 전보다 좋아지면서 0.6 이상일 때만 모델 설정에 `"tasks": ["recommend", "sentence"]`가 들어갑니다. 이 항목이 없는 기존 모델은 추천 전용이고, 문장은 라벨을 그대로 이어 붙인 초안으로 보여 줍니다. 학습 전 시험은 `.env`에 `AAC_LOCAL_SENTENCE=1`(강제로 끄기는 `0`)로 할 수 있습니다. 모델 문장은 항상 제안일 뿐이며, 고른 그림이 모두 들어가고 부정이 유지된 문장만 보여 주고 사용자가 확정해야 저장됩니다.
+`--sentences`는 `data/sentences.synthetic.json`(직접 작성한 합성 문장, 부정·거절 문장 포함)만으로 문장 예제를 만듭니다. 규칙으로 만든 템플릿 문장은 더 이상 섞지 않습니다. 학습 후 `after-sentences.json`에 문장 검증 통과율이 기록되고, 학습 전보다 좋아지면서 0.6 이상일 때만 모델 설정에 `"tasks": ["recommend", "sentence"]`가 들어갑니다. 이 항목이 없는 기존 모델은 추천 전용이고, 문장은 라벨을 그대로 이어 붙인 초안으로 보여 줍니다. 학습 전 시험은 `.env`에 `AAC_LOCAL_SENTENCE=1`(강제로 끄기는 `0`)로 할 수 있습니다. 모델 문장은 항상 제안일 뿐이며, 고른 그림이 모두 들어가고("…고 싶어요"와 함께 고른 "주세요"는 생략 가능) 부정이 유지된 문장만 보여 주고 사용자가 확정해야 저장됩니다.
+
+### 학습한 어댑터 공유 (팀원은 학습 없이 설치)
+
+CPU에서 학습은 몇 시간이 걸리므로, 한 사람이 학습한 어댑터를 팀원이 받아 쓸 수 있습니다. 가중치는 git에 올리지 않습니다(`var/`는 무시됨). 압축 파일은 GitHub Release나 공유 드라이브로 전달하세요.
+
+```bash
+# 학습한 사람: 활성 모델의 어댑터를 압축 (약 33 MB, var/shared/에 생성)
+python -m scripts.shared_adapter export
+# 특정 학습 결과를 고를 때
+python -m scripts.shared_adapter export --run-dir var/local-runs/<실행 폴더>
+
+# 받는 사람: 환경 설치 + 기본 모델 다운로드 + 검증 + 활성화
+python setup_local.py --install-adapter adaptive-aac-adapter-<실행 폴더>.zip --serve
+```
+
+압축 파일에는 어댑터, 기본 모델 이름과 고정 리비전, 프롬프트 형식, 학습 데이터 매니페스트, SHA-256 체크섬만 들어갑니다. 이 컴퓨터의 경로는 넣지 않습니다. 설치할 때 체크섬과 기본 모델(지원 목록만 허용)을 확인하고, 기본 모델을 같은 리비전으로 내려받습니다. 그다음 실제 서빙 워커로 추천 1회(문장 작업이 있으면 문장 1회)를 검증한 뒤에만 활성 모델을 바꿉니다. 기존 설정은 `var/active-model.<시각>.backup.json`으로 남습니다. 공유 어댑터는 Transformers로 실행되므로 Windows·Linux·Intel Mac·Apple Silicon 모두 같은 파일을 씁니다. Apple Silicon은 MLX 대신 CPU로 동작합니다.
 
 설치가 완료된 다음부터는 `python run.py`만 실행하면 됩니다. 기본 주소는 `http://localhost:8765`이고 모델 추천은 **내 기기 AI 추천**으로 표시됩니다. 모델 없이 기본 추천만 쓰려면 `.env`에 `AAC_LOCAL_MODEL=off`를 설정하세요. 최초 설치는 패키지·모델 다운로드 때문에 더 오래 걸릴 수 있습니다.
 

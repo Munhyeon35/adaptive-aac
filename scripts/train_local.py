@@ -12,9 +12,16 @@ import sys
 import time
 
 from aac.config import ROOT
-from aac.local_model import MODEL_REPO, SENTENCE_TOKEN_BUDGET, parse_ids, parse_sentence
+from aac.local_model import MODEL_REPO, SENTENCE_TOKEN_BUDGET, from_prompt_id, parse_ids, parse_sentence
 from aac.runtime import CHAT_TEMPLATE_KWARGS
 from aac.sentences import validate_sentence
+
+
+def trained_prompt_version(run_dir):
+    """Recommendation prompt format of the run's data; the active manifest must record it so
+    serving builds the same prompt. Data prepared before format 2 has no key and is format 1."""
+    manifest = json.loads((Path(run_dir) / "data/manifest.json").read_text(encoding="utf-8"))
+    return manifest.get("recommend_prompt", 1)
 
 
 def measure(model, tokenizer, rows, generate, sampler):
@@ -25,7 +32,7 @@ def measure(model, tokenizer, rows, generate, sampler):
         prompt = tokenizer.apply_chat_template(row["messages"][:-1], tokenize=False, add_generation_prompt=True,
                                                **CHAT_TEMPLATE_KWARGS)
         payload = json.loads(row["messages"][1]["content"])
-        targets = json.loads(row["messages"][-1]["content"])["ids"]
+        targets = [from_prompt_id(i) for i in json.loads(row["messages"][-1]["content"])["ids"]]
         started = time.monotonic()
         output = generate(model, tokenizer, prompt=prompt, sampler=sampler, max_tokens=96, verbose=False)
         elapsed = round(time.monotonic() - started, 3)
@@ -152,7 +159,8 @@ def main():
             raise RuntimeError("Training completed but all validation generations were invalid; adapter not activated. Inspect training.log and after.json.")
         active = {"backend": "mlx", "model_repo": MODEL_REPO, "model_revision": revision, "model_path": str(model_path),
                   "adapter_path": str(adapter), "mlx_lm_version": importlib.metadata.version("mlx-lm"),
-                  "trained_at": datetime.now(timezone.utc).isoformat(), "run_dir": str(run_dir)}
+                  "trained_at": datetime.now(timezone.utc).isoformat(), "run_dir": str(run_dir),
+                  "recommend_prompt": trained_prompt_version(run_dir)}
         if not args.no_activate:
             temporary = ROOT / "var/active-model.json.tmp"
             temporary.write_text(json.dumps(active, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

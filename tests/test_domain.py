@@ -169,6 +169,43 @@ class PredictionTests(unittest.TestCase):
                 self.assertTrue(pool, (category, selected))
                 self.assertTrue(all(category in BY_ID[i]["categories"] for i in pool), category)
 
+    def test_soft_category_lets_the_model_look_past_an_intent_tile(self):
+        # "엄마·아빠" tile -> "부모": the model may answer "도와주세요"; family members fill the rest.
+        selected = ["mulberry:parents"]
+        strict = model_candidates(selected, category="caregiver")
+        self.assertTrue(all("caregiver" in BY_ID[i]["categories"] for i in strict))
+        soft = model_candidates(selected, category="caregiver", soft_category=True)
+        core = [s["id"] for s in VOCABULARY if not s["id"].startswith("mulberry:")]
+        self.assertTrue(set(core) <= set(soft))
+        self.assertIn("mulberry:aunt_maternal", soft)
+        self.assertLessEqual(len(soft), 80)
+        # A category holding hundreds of symbols still leaves every core word in the pool.
+        self.assertTrue(set(core) - {"want"} <= set(model_candidates(["want"], category="want", soft_category=True)))
+        # Nothing selected yet: a soft category is still the category.
+        self.assertEqual(model_candidates([], category="caregiver", soft_category=True),
+                         model_candidates([], category="caregiver"))
+        result = recommend(selected, category="caregiver", soft_category=True, provider=FakeProvider(["help"]))
+        ids = [s["id"] for s in result["symbols"]]
+        self.assertEqual(ids[0], "help")
+        # The seats after a one-word answer follow the model pool (core words), not the family list.
+        allowed = model_candidates(selected, category="caregiver", soft_category=True)
+        self.assertEqual(ids[1:], [i for i in allowed if i != "help"][:5])
+        self.assertFalse(any(i.startswith("mulberry:") for i in ids))
+        # Without a model the board still follows the category.
+        self.assertTrue(all("caregiver" in BY_ID[s["id"]]["categories"]
+                            for s in recommend(selected, category="caregiver", soft_category=True)["symbols"]))
+        # A category chosen by the user stays strict, so an outside answer is rejected.
+        self.assertEqual(recommend(selected, category="caregiver", provider=FakeProvider(["help"]))["source"], "fallback")
+
+    def test_one_screen_never_shows_the_same_label_twice(self):
+        # "의사" is four Mulberry pictures; one seat is enough, the rest stay on the full board.
+        for kwargs in ({"category": "caregiver"}, {"category": "caregiver", "soft_category": True}, {}):
+            for provider in (None, FakeProvider(["mulberry:doctor_1a", "mulberry:doctor_1b"])):
+                labels = [s["label"] for s in recommend(["mulberry:parents"], provider=provider, limit=16, **kwargs)["symbols"]]
+                self.assertEqual(len(labels), len(set(labels)))
+        pool = model_candidates(["mulberry:parents"], category="caregiver", soft_category=True)
+        self.assertEqual(len(pool), len({BY_ID[i]["label"] for i in pool}))
+
     def test_validation_rejects_duplicates_unknown_and_non_strings(self):
         for ids in (["eat", "eat"], ["unknown"], [[]], None, "eat"):
             with self.assertRaises(ValueError):
@@ -199,7 +236,11 @@ class SentenceTests(unittest.TestCase):
                  (["mulberry:swim_,_to", "want"], "수영하고 싶어요. 수영복 주세요."),
                  (["mulberry:dry_face_,_to", "help"], "얼굴 닦는 것 좀 도와주세요."),
                  (["hot", "hurt"], "아파요. 더워요."),
-                 (["go_out", "play"], "밖에 나가고 싶어요. 놀고 싶어요.")]
+                 (["go_out", "play"], "밖에 나가고 싶어요. 놀고 싶어요."),
+                 # A doubled request: "…고 싶어요" already asks, so "주세요" may go.
+                 (["play", "toy", "want"], "장난감 가지고 놀고 싶어요."),
+                 (["want", "water", "drink"], "물 마시고 싶어요."),
+                 (["go_home", "want"], "집에 가고 싶어요.")]
         for selected, text in cases:
             with self.subTest(selected=selected):
                 self.assertEqual(validate_sentence(" " + text + " ", selected), text)
@@ -222,6 +263,10 @@ class SentenceTests(unittest.TestCase):
                  (["play"], "랑 놀고 싶어요."),                                  # dangling particle
                  (["thirsty", "drink", "water"],
                   "목말라요. 마시고 싶어요. 물을 마시고 싶어요."),                 # repeats a clause
+                 (["want", "water"], "물 마시고 싶어요."),                     # no wish tile: 주세요 must stay
+                 (["want", "snack", "eat"], "과자 먹었어요."),                    # the wish itself is gone
+                 (["not", "want", "juice"], "주스는 싫어요."),                    # no wish tile to imply 주세요
+                 (["play", "toy", "want"], "놀고 싶어요."),                       # still drops 장난감
                  (["eat"], None), (["eat"], "")]
         for selected, text in cases:
             with self.subTest(text=text):

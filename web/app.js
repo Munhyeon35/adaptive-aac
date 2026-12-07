@@ -18,6 +18,8 @@ const state = {
   recommendations: [],
   excluded: [],
   category: null,
+  // The category came from an intent tile, not a category chip: the model may look past it.
+  softCategory: false,
   context: "any",
   mode: "adaptive",
   page: 0,
@@ -904,6 +906,7 @@ async function chooseFrequentSentence(item) {
 
   state.selected = ids;
   state.category = null;
+  state.softCategory = false;
   state.excluded = [];
   state.page = 0;
 
@@ -972,6 +975,7 @@ function reset() {
   state.excluded = [];
   state.page = 0;
   state.category = null;
+  state.softCategory = false;
 
   state.clicks = 0;
   state.started = null;
@@ -1028,6 +1032,7 @@ function choose(id, initialCategory = null) {
 
   if (state.mode === "adaptive") {
     state.category = initialCategory;
+    state.softCategory = Boolean(initialCategory);
   }
 
   renderCategories();
@@ -1059,6 +1064,7 @@ function remove(id) {
 
   if (state.mode === "adaptive") {
     state.category = null;
+    state.softCategory = false;
   }
 
   renderCategories();
@@ -1213,6 +1219,7 @@ function renderCategories() {
         touch();
 
         state.category = category.id;
+        state.softCategory = false;
         state.excluded = [];
         state.page = 0;
 
@@ -1456,6 +1463,7 @@ function renderInitialCategories() {
           touch();
 
           state.category = category.id;
+          state.softCategory = false;
           state.excluded = [];
           state.page = 0;
 
@@ -1602,6 +1610,7 @@ async function updateBoard() {
         selected: [...state.selected],
         excluded: [...state.excluded],
         category: state.category,
+        soft_category: state.softCategory,
         context: state.context,
         limit: 6,
       }

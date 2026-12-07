@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 
 from aac.api import create_app
 from aac.auth import AuthService, GoogleOAuth
-from aac.local_model import LocalModelProvider
+from aac.local_model import LocalModelProvider, recommend_prompt_version
 from aac.service import AacService
 from aac.storage import Store
 
@@ -41,7 +41,8 @@ def main():
         config = json.loads(args.local_manifest.read_text(encoding="utf-8"))
         provider = LocalModelProvider(config["model_path"], config.get("adapter_path"),
                                       backend=config.get("backend", "mlx"), device=config.get("device", "auto"),
-                                      quantization=config.get("quantization", "none"))
+                                      quantization=config.get("quantization", "none"),
+                                      recommend_prompt=recommend_prompt_version(config))
     with tempfile.TemporaryDirectory(prefix="aac-browser-") as directory:
         store = Store(Path(directory) / "browser.sqlite3")
         service = AacService(store, local_provider=provider)

@@ -11,7 +11,7 @@ import sys
 
 from aac.config import ROOT
 from aac.torch_model import MODEL_REPO, SUPPORTED_MODELS, encode_example, generate_text, load_model, resolve_device
-from scripts.train_local import adapter_tasks, measure, measure_sentences
+from scripts.train_local import adapter_tasks, measure, measure_sentences, trained_prompt_version
 
 
 LORA_TARGETS = {"attention": ["q_proj", "v_proj"],
@@ -31,6 +31,11 @@ def train_adapter(model, tokenizer, train_rows, valid_rows, adapter, iters, quan
                         target_modules=LORA_TARGETS[targets],
                         layers_to_transform=list(range(max(0, total - layers) if layers else 0, total)))
     model = get_peft_model(model, config)
+    # Trainable LoRA weights stay fp32 whatever the base precision (QLoRA computes in half
+    # precision): AdamW on fp16 adapter weights can overflow to NaN. PEFT casts activations to them.
+    for parameter in model.parameters():
+        if parameter.requires_grad and parameter.dtype != torch.float32:
+            parameter.data = parameter.data.float()
     model.config.use_cache = False
     model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     train_data = [encode_example(tokenizer, row) for row in train_rows]
@@ -126,7 +131,7 @@ def main():
         (run_dir / "requirements-lock.txt").write_text(frozen, encoding="utf-8")
         datasets = {split: [json.loads(line) for line in (run_dir / f"data/{split}.jsonl").read_text(encoding="utf-8").splitlines()]
                     for split in ("train", "valid", "test")}
-        model, tokenizer = load_model(path, device=device, quantization=quantization)
+        model, tokenizer = load_model(path, device=device, quantization=quantization, full_precision=True)
         for rows in datasets.values():
             for row in rows:
                 encode_example(tokenizer, row)
@@ -161,7 +166,8 @@ def main():
         tasks = adapter_tasks(before_sentences, after_sentences)
         active = {"backend": "transformers", "model_repo": args.model_repo, "model_revision": revision,
                   "model_path": str(path), "adapter_path": str(adapter), "quantization": quantization,
-                  "trained_at": datetime.now(timezone.utc).isoformat(), "run_dir": str(run_dir), "lora": state["lora"], "tasks": tasks}
+                  "trained_at": datetime.now(timezone.utc).isoformat(), "run_dir": str(run_dir), "lora": state["lora"], "tasks": tasks,
+                  "recommend_prompt": trained_prompt_version(run_dir)}
         write("model.json", active)
         if not args.no_activate:
             temporary = ROOT / "var/active-model.json.tmp"

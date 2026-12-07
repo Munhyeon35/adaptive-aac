@@ -85,6 +85,14 @@ def _repeats(text):
                for n, a in enumerate(clauses) for m, b in enumerate(clauses) if n != m)
 
 
+def _implied(symbol_id, selected, text):
+    """"주세요" may be left out when another selected tile already asks for something with
+    "…고 싶어요" and the sentence keeps that wish: 놀고 싶어요 + 장난감 + 주세요 -> "장난감 가지고 놀고
+    싶어요." People drop the doubled request too; every other tile must still appear."""
+    return (symbol_id == "want" and "싶" in text
+            and any(i != "want" and BY_ID[i]["label"].endswith("싶어요") for i in selected))
+
+
 def validate_sentence(text, selected):
     """Return the cleaned model sentence, or raise ValueError when it is not grounded in `selected`."""
     if not isinstance(text, str):
@@ -96,7 +104,7 @@ def validate_sentence(text, selected):
     allowed = SENTENCE_EXTRA_CHARS | {c for i in selected for c in BY_ID[i]["label"]}
     if any(not ("가" <= c <= "힣" or c.isdigit() or c in allowed) for c in text):
         raise ValueError("Sentence uses unexpected characters")
-    if not all(_grounded(i, text) for i in selected):
+    if not all(_grounded(i, text) or _implied(i, selected, text) for i in selected):
         raise ValueError("Sentence drops a selected symbol")
     label_words = {w for i in selected for w in BY_ID[i]["label"].split()}
     if text.split()[0].strip(SENTENCE_PUNCTUATION) in LEADING_PARTICLES - label_words:

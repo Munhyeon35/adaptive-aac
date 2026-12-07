@@ -130,7 +130,7 @@ def rank_symbols(selected, history=(), category=None, context="any", usage=None)
 
 
 def model_candidates(selected, history=(), category=None, context="any", excluded=(),
-                     limit=MODEL_CANDIDATE_LIMIT, required=(), scores=None, usage=None):
+                     limit=MODEL_CANDIDATE_LIMIT, required=(), scores=None, usage=None, soft_category=False):
     """Bounded allowed list shared by serving and training prompts.
 
     Seats are filled in priority order, and shown to the model in that order:
@@ -141,19 +141,40 @@ def model_candidates(selected, history=(), category=None, context="any", exclude
       3. Mulberry symbols linked to the selection by vocabulary tags, strongest link first.
          Unlinked ones carry no signal and would fill the prompt in file order.
     The full vocabulary stays reachable through the board.
+
+    A category limits the pool to its symbols. A soft category (carried over from an intent
+    tile such as "엄마·아빠", not chosen by the user) keeps the whole core board after a selection,
+    because the next word after "부모" is more often "도와주세요" than another family member;
+    the category's symbols then take the seats left, strongest tag link first. Categories hold up
+    to hundreds of symbols, so they never push core words out.
     """
     usage = usage_profile(history) if usage is None else usage
     scores = score_symbols(selected, history, context, usage) if scores is None else scores
     personal = _personal_next(selected, usage)
     related = _related(selected)
-    ordered = [i for i in _order(scores, category) if i not in excluded]
+    soft = bool(soft_category and category and selected)
+    ordered = [i for i in _order(scores, None if soft else category) if i not in excluded]
     first = [i for i in ordered if i in personal]
     core = [i for i in ordered if i not in personal and not i.startswith("mulberry:")]
-    linked = sorted((i for i in ordered if i not in personal and i.startswith("mulberry:") and i in related),
-                    key=lambda i: -related[i])
-    pool = (first + core + linked)[:limit]
+    members = (sorted((i for i in _order(scores, category) if i not in excluded and i not in personal and i not in core),
+                      key=lambda i: -related.get(i, 0)) if soft else [])
+    linked = sorted((i for i in ordered if i not in personal and i not in members
+                     and i.startswith("mulberry:") and i in related), key=lambda i: -related[i])
+    pool = _distinct_labels(first + core + members + linked)[:limit]
     pool += [i for i in required if i in BY_ID and i not in pool and i not in selected]
     return pool
+
+
+def _distinct_labels(ids):
+    """First symbol per label: "의사" exists as four Mulberry pictures, and showing it twice on one
+    screen wastes a seat. The others stay reachable on the full board."""
+    seen, result = set(), []
+    for i in ids:
+        label = BY_ID[i]["label"]
+        if label not in seen:
+            seen.add(label)
+            result.append(i)
+    return result
 
 
 def validate_proposal(proposed, allowed, limit):
@@ -165,19 +186,27 @@ def validate_proposal(proposed, allowed, limit):
     return proposed
 
 
-def recommend(selected, history=(), category=None, context="any", excluded=(), limit=6, provider=None, usage=None):
+def recommend(selected, history=(), category=None, context="any", excluded=(), limit=6, provider=None, usage=None,
+              soft_category=False):
     usage = usage_profile(history) if usage is None else usage
     scores = score_symbols(selected, history, context, usage)
+    # The board without a model always follows the category; with a soft category the model may
+    # also lead with core words outside it (see `model_candidates`).
     candidates = [i for i in _order(scores, category) if i not in excluded]
     source, reason = "local", None
-    allowed = (model_candidates(selected, history, category, context, excluded, scores=scores, usage=usage)
+    allowed = (model_candidates(selected, history, category, context, excluded, scores=scores, usage=usage,
+                                soft_category=soft_category)
                if provider else [])
     if allowed:
         try:
             proposed = validate_proposal(provider.recommend(selected, history, allowed, context, limit), allowed, limit)
-            candidates = proposed + [i for i in candidates if i not in proposed]
+            # A soft category fills the seats after the model's picks in the model pool's order
+            # (personal, then core words), so a one-word answer is not followed by more family tiles.
+            rest = allowed if soft_category and category and selected else []
+            candidates = proposed + [i for i in dict.fromkeys(rest + candidates) if i not in proposed]
             source = getattr(provider, "source", "llm")
         except (ValueError, OSError, TimeoutError, KeyError, TypeError):
             source, reason = "fallback", "추천 연결이 잠시 어려워 기본 추천을 보여드려요."
+    candidates = _distinct_labels(candidates)
     return {"symbols": [BY_ID[i] for i in candidates[:limit]], "source": source,
             "notice": reason, "remaining": max(0, len(candidates) - limit)}
