@@ -1,10 +1,9 @@
 import hashlib
 from io import BytesIO
-import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 
 import setup_team
 from aac.context_rank import evidence
@@ -98,3 +97,33 @@ class TeamTests(unittest.TestCase):
                 setup_team.setup(args)
         self.assertEqual(active.read_text(), "original")
         self.assertFalse((var / "team-setup.json").exists())
+
+    def test_shared_adapter_rejects_repeated_board_before_activation(self):
+        from scripts.shared_adapter import validate_installed
+        provider = Mock(supports_sentence=False)
+        response = {"source": "local_llm", "symbols": [{"id": str(i)} for i in range(6)]}
+        config = {"backend": "transformers", "model_path": "base", "adapter_path": "adapter"}
+        with patch("scripts.verify_team.LocalModelProvider", return_value=provider), \
+                patch("scripts.verify_team.recommend", return_value=response) as recommend_board:
+            with self.assertRaises(RuntimeError):
+                validate_installed(config)
+        self.assertEqual(recommend_board.call_count, 2)
+        provider.close.assert_called_once()
+
+    def test_verified_cache_skips_training_but_rechecks_worker(self):
+        from types import SimpleNamespace
+        import json
+        var = self.root / "var"
+        var.mkdir()
+        active = var / "active-model.json"
+        active.write_text("{}")
+        cache = {"recipe": {}, "active": setup_team.digest(active)}
+        (var / "team-setup.json").write_text(json.dumps(cache))
+        args = SimpleNamespace(adapter=None, rebuild=False)
+        python = Path(setup_team.sys.executable)
+        with patch.object(setup_team, "ROOT", self.root), patch.object(setup_team, "recipe", return_value={}), \
+                patch.object(setup_team, "environment_python", return_value=python), \
+                patch.object(setup_team.setup_local, "main") as train, patch.object(setup_team, "verify") as verify:
+            setup_team.setup(args)
+        train.assert_not_called()
+        verify.assert_called_once_with(python, active)

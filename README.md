@@ -133,7 +133,7 @@ python -m scripts.shared_adapter export --run-dir var/local-runs/<실행 폴더>
 python setup_local.py --install-adapter adaptive-aac-adapter-<실행 폴더>.zip --serve
 ```
 
-압축 파일에는 어댑터, 기본 모델 이름과 고정 리비전, 프롬프트 형식, 학습 데이터 매니페스트, SHA-256 체크섬만 들어갑니다. 이 컴퓨터의 경로는 넣지 않습니다. 설치할 때 체크섬과 기본 모델(지원 목록만 허용)을 확인하고, 기본 모델을 같은 리비전으로 내려받습니다. 그다음 실제 서빙 워커로 추천 1회(문장 작업이 있으면 문장 1회)를 검증한 뒤에만 활성 모델을 바꿉니다. 기존 설정은 `var/active-model.<시각>.backup.json`으로 남습니다. 공유 어댑터는 Transformers로 실행되므로 Windows·Linux·Intel Mac·Apple Silicon 모두 같은 파일을 씁니다. Apple Silicon은 MLX 대신 CPU로 동작합니다.
+압축 파일에는 어댑터, 기본 모델 이름과 고정 리비전, 프롬프트 형식, 학습 데이터 매니페스트, SHA-256 체크섬만 들어갑니다. 이 컴퓨터의 경로는 넣지 않습니다. 설치할 때 체크섬과 기본 모델(지원 목록만 허용)을 확인하고, 기본 모델을 같은 리비전으로 내려받습니다. 그다음 실제 서빙 워커로 음식·음료·통증의 첫 추천과 재추천을 검증하고 문장 기능이 있으면 문장도 1회 검증한 뒤에만 활성 모델을 바꿉니다. 기존 설정은 `var/active-model.<시각>.backup.json`으로 남습니다. 공유 어댑터는 Transformers로 실행되므로 Windows·Linux·Intel Mac·Apple Silicon 모두 같은 파일을 씁니다. Apple Silicon은 MLX 대신 CPU로 동작합니다.
 
 설치가 완료된 다음부터는 `python run.py`만 실행하면 됩니다. 기본 주소는 `http://localhost:8765`이고 모델 추천은 **내 기기 AI 추천**으로 표시됩니다. 모델 없이 기본 추천만 쓰려면 `.env`에 `AAC_LOCAL_MODEL=off`를 설정하세요. 최초 설치는 패키지·모델 다운로드 때문에 더 오래 걸릴 수 있습니다.
 
