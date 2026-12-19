@@ -3,6 +3,7 @@
 import atexit
 from collections import OrderedDict
 import json
+import math
 import os
 from pathlib import Path
 import queue
@@ -317,7 +318,7 @@ class LocalModelProvider:
             if "rank" in payload:
                 scores = response.get("scores")
                 if (not isinstance(scores, list) or len(scores) != len(payload["rank"])
-                        or any(s is not None and not isinstance(s, (int, float)) for s in scores)):
+                        or any(s is not None and (type(s) not in (int, float) or not math.isfinite(s)) for s in scores)):
                     raise ValueError("Invalid local ranking response")
                 return scores
             if not isinstance(response.get("text"), str):
@@ -334,8 +335,8 @@ class LocalModelProvider:
 
     @property
     def ranks_candidates(self):
-        """Transformers workers score candidates directly (v2 prompts name each one by a short ID)."""
-        return self.backend == "transformers" and self.recommend_prompt == 2
+        """MLX supports both manifest formats. Legacy Transformers adapters still generate."""
+        return self.backend == "mlx" or self.recommend_prompt == 2
 
     def recommend(self, selected, history, candidates, context, limit):
         messages = local_messages(selected, history, candidates, context, limit, self.recommend_prompt)
@@ -343,7 +344,8 @@ class LocalModelProvider:
             # The likeliest first answer IDs, in order: a full screen even when greedy decoding would
             # stop after one ID. Candidates the worker did not score in full are left to the board.
             # Each ID ends at its closing quote, which the tokenizer fuses with what follows.
-            scores = self._rank(messages, [prompt_id(i) for i in candidates], RANK_ANSWER_PREFIX, '"')
+            ids = [prompt_id(i) for i in candidates] if self.recommend_prompt == 2 else candidates
+            scores = self._rank(messages, ids, RANK_ANSWER_PREFIX, '"')
             scored = sorted((k for k, s in enumerate(scores) if s is not None), key=lambda k: -scores[k])
             ranked = [candidates[k] for k in scored][:limit]
             if not ranked:

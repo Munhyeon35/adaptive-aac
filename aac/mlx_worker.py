@@ -5,7 +5,8 @@ from contextlib import redirect_stdout
 import json
 import sys
 
-from .runtime import CHAT_TEMPLATE_KWARGS
+from .runtime import CHAT_TEMPLATE_KWARGS, ranking_inputs
+from .mlx_ranking import rank_continuations
 
 
 def main():
@@ -30,8 +31,15 @@ def main():
                 with redirect_stdout(sys.stderr):
                     prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True,
                                                            **CHAT_TEMPLATE_KWARGS)
-                    text = generate(model, tokenizer, prompt=prompt, max_tokens=max_tokens, sampler=sampler, verbose=False)
-                print(json.dumps({"text": text}, ensure_ascii=False), file=output, flush=True)
+                    if "rank" in request:
+                        choices, opening, terminator = ranking_inputs(request)
+                        scores = rank_continuations(model, tokenizer, prompt + opening, choices,
+                                                    terminator=terminator)
+                        reply = {"scores": scores}
+                    else:
+                        reply = {"text": generate(model, tokenizer, prompt=prompt, max_tokens=max_tokens,
+                                                  sampler=sampler, verbose=False)}
+                print(json.dumps(reply, ensure_ascii=False), file=output, flush=True)
             except Exception as error:
                 # Class name only: exception text could echo request content.
                 print(f"generation_failed: {type(error).__name__}", file=sys.stderr, flush=True)
