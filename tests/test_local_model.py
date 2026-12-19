@@ -27,7 +27,7 @@ class LocalModelTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.path = Path(self.temp.name)
         (self.path / "config.json").write_text("{}")
-        self.provider = LocalMLXProvider(self.path)
+        self.provider = LocalModelProvider(self.path, backend="transformers")  # v1 still parses generated JSON
         self.addCleanup(self.provider.close)
 
     def test_valid_output_parsing_and_model_source(self):
@@ -156,12 +156,40 @@ class LocalModelTests(unittest.TestCase):
         with patch.dict("os.environ", {"AAC_LOCAL_MODEL": "off"}):
             self.assertIsNone(configured_local_provider())
 
+    def test_mlx_ranks_full_or_short_ids_and_returns_vocabulary_ids(self):
+        for version, alias in ((1, "mulberry:pork_chop"), (2, "pork_chop")):
+            provider = LocalMLXProvider(self.path, recommend_prompt=version)
+            self.addCleanup(provider.close)
+            with self.subTest(version=version), patch.object(provider, "_request", return_value=[-2, -1]) as call:
+                self.assertEqual(provider.recommend(["eat"], [], ["bread", "mulberry:pork_chop"], "meal", 1),
+                                 ["mulberry:pork_chop"])
+                payload = call.call_args.args[3]
+                self.assertEqual(payload["rank"], ["bread", alias])
+                self.assertEqual(payload["terminator"], '"')
+                self.assertEqual(payload["answer_prefix"], RANK_ANSWER_PREFIX)
+
+    def test_mlx_refresh_stays_in_pool_and_falls_back_on_worker_error(self):
+        provider = LocalMLXProvider(self.path)
+        self.addCleanup(provider.close)
+        def tied_scores(messages, choices, prefix, end):
+            return [-1.0] * len(choices)
+        with patch.object(provider, "_rank", side_effect=tied_scores):
+            seen = {"drink"}
+            for _ in range(3):
+                result = recommend(["drink"], excluded=seen - {"drink"}, provider=provider)
+                ids = {s["id"] for s in result["symbols"]}
+                self.assertEqual(result["source"], "local_llm")
+                self.assertEqual(len(ids), 6)
+                self.assertFalse(seen & ids)
+                seen.update(ids)
+        with patch.object(provider, "_rank", side_effect=TimeoutError):
+            self.assertEqual(recommend(["drink"], provider=provider)["source"], "fallback")
+
     def test_transformers_v2_ranks_candidates_instead_of_generating(self):
         provider = LocalModelProvider(self.path, backend="transformers", recommend_prompt=2)
         self.addCleanup(provider.close)
         self.assertTrue(provider.ranks_candidates)
         self.assertFalse(LocalModelProvider(self.path, backend="transformers").ranks_candidates)
-        self.assertFalse(self.provider.ranks_candidates)  # MLX keeps generating
         candidates = ["rice", "bread", "mulberry:pork_chop", "more"]
         with patch.object(provider, "_request", return_value=[-2.0, -0.5, None, -1.0]) as request:
             self.assertEqual(provider.recommend(["eat"], [], candidates, "meal", 6), ["bread", "more", "rice"])
@@ -179,7 +207,8 @@ class LocalModelTests(unittest.TestCase):
         provider = LocalModelProvider(self.path, backend="transformers", recommend_prompt=2)
         self.addCleanup(provider.close)
         process = type("P", (), {"poll": lambda s: None, "stdin": BytesIO()})()
-        for reply in (b'{"scores": [1.0]}\n', b'{"scores": ["x", null]}\n', b'{"text": "{}"}\n'):
+        for reply in (b'{"scores": [true, null]}\n', b'{"scores": [NaN, 0]}\n',
+                      b'{"scores": [1.0]}\n', b'{"scores": ["x", null]}\n', b'{"text": "{}"}\n'):
             provider._process, provider._responses = process, queue.Queue()
             provider._responses.put(reply)
             with patch.object(provider, "_start"), patch.object(provider, "close"):

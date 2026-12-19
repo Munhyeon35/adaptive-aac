@@ -5,7 +5,7 @@ from contextlib import redirect_stdout
 import json
 import sys
 
-from .runtime import CHAT_TEMPLATE_KWARGS
+from .runtime import CHAT_TEMPLATE_KWARGS, ranking_inputs
 
 
 def fixed_prefix(prompt, messages):
@@ -41,12 +41,7 @@ def main():
                                                            **CHAT_TEMPLATE_KWARGS)
                     if "rank" in request:
                         # Score candidate continuations after the answer's opening text instead of generating.
-                        continuations, opening = request["rank"], request.get("answer_prefix", "")
-                        terminator = request.get("terminator")
-                        if (not isinstance(continuations, list) or not 1 <= len(continuations) <= 256
-                                or not all(isinstance(c, str) for c in continuations) or not isinstance(opening, str)
-                                or not (terminator is None or (isinstance(terminator, str) and 1 <= len(terminator) <= 4))):
-                            raise ValueError("Invalid rank request")
+                        continuations, opening, terminator = ranking_inputs(request)
                         scores = rank_continuations(model, tokenizer, prompt + opening, continuations,
                                                     prefix_cache=prefixes, prefix=fixed_prefix(prompt, messages),
                                                     terminator=terminator)

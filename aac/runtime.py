@@ -40,3 +40,13 @@ def active_backend():
         # Manifests from the original implementation are MLX models.
         return select_backend(config.get("backend", "mlx"))
     return select_backend(os.environ.get("AAC_LOCAL_BACKEND", "auto"))
+
+
+def ranking_inputs(request):
+    continuations, opening = request["rank"], request.get("answer_prefix", "")
+    terminator = request.get("terminator")
+    if (not isinstance(continuations, list) or not 1 <= len(continuations) <= 256
+            or not all(isinstance(c, str) for c in continuations) or not isinstance(opening, str)
+            or not (terminator is None or (isinstance(terminator, str) and 1 <= len(terminator) <= 4))):
+        raise ValueError("Invalid rank request")
+    return continuations, opening, terminator
