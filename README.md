@@ -4,6 +4,27 @@
 
 원안: [Personalized AAC with LLM-Based Adaptive Prediction](https://docs.google.com/document/d/1OREAwXGHU4B_dt4vumBLO0tI30KbPHGEbdKrIRYUg6g/edit?tab=t.0). 제안서의 한 학기 프로토타입 범위를 기준으로 구현했습니다. 임상 검증이나 사용자 대상 효과 검증은 수행하지 않았습니다.
 
+## 팀 환경 자동 설정
+
+저장소 루트에서 Python 3.11 이상으로 실행하세요. Intel Mac은 Python 3.11 또는 3.12를 사용합니다.
+
+```bash
+python setup_team.py --serve
+```
+
+저장소의 `setup_local.py`를 사용해 Apple Silicon은 MLX, 나머지는 Transformers 환경을 설치합니다. 공유 파일을 지정하지 않으면 저장소의 합성 데이터로 추천 모델을 로컬에서 학습합니다. 처음에는 모델 다운로드와 학습에 시간이 걸립니다. 로컬 학습 결과는 기기별로 달라질 수 있습니다. 기존 모델은 검증 후 교체하고 이전 설정은 `var/active-model.*.backup.json`에 보관합니다.
+
+팀에서 같은 가중치를 사용하려면 팀의 PEFT ZIP을 지정하세요. 이 모드는 Apple Silicon에서도 Transformers를 씁니다. URL 설치는 팀이 공유한 SHA-256이 필요합니다.
+
+```bash
+python setup_team.py --adapter /path/to/adapter.zip --serve
+python setup_team.py --adapter "$AAC_TEAM_ADAPTER" --sha256 "$AAC_TEAM_SHA256" --serve
+```
+
+환경 변수 `AAC_TEAM_ADAPTER`, `AAC_TEAM_SHA256`도 지원합니다. 검증된 설치를 다시 실행하면 학습 입력과 활성 설정을 비교하고 실제 추천과 재추천을 확인합니다. 강제로 다시 설치하려면 `--rebuild`를 추가하세요. 모델과 설치 캐시는 Git이 무시하는 `var/`에 저장합니다. 서버를 시작하지 않고 설정하려면 `--serve`를 빼세요. 별도로 지정한 `AAC_LOCAL_MODEL` 설정은 서버 실행 시 활성 모델보다 우선합니다.
+
+후보를 채점하는 로컬 모델은 사용자가 고른 순서와 상황, 확정 이력, 어휘 태그 및 합성 학습 예제에서 계산한 연속 선택 빈도를 활용합니다. 이 정보로 후보를 좁힌 뒤 모델 순위와 결합합니다. `scripts.benchmark_model`은 이 보정을 제외한 모델 자체를 측정합니다. 합성 예제와 겹치는 앱 시나리오 결과는 개발 점검용입니다.
+
 ## 바로 실행
 
 기본 그림판과 기본 추천(개인 사용량 + 고정 순서)은 Windows·macOS·Linux에서 Python **3.11 이상**과 서버 패키지(FastAPI, uvicorn)만 있으면 됩니다. 아래의 **로컬 모델 설치**를 완료하면 Qwen 추천을 사용합니다.

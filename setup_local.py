@@ -52,7 +52,7 @@ def install_shared(args):
     return 0
 
 
-def main():
+def main(argv=None, *, run_id=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--iters", type=int, default=80)
     parser.add_argument("--data", type=Path, help="Reviewed export JSON; defaults to the synthetic development sequences")
@@ -75,7 +75,7 @@ def main():
                         help="Also train on the test split (for an adapter to deploy or share); valid stays held out")
     parser.add_argument("--install-adapter", type=Path, metavar="ZIP",
                         help="Skip training: install a teammate's shared adapter (scripts/shared_adapter.py export)")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.install_adapter is not None:
         return install_shared(args)
     if not 1 <= args.iters <= 10000:
@@ -83,7 +83,7 @@ def main():
     if args.no_activate and args.serve:
         parser.error("--serve cannot be combined with --no-activate")
     from scripts.local_dataset import prepare_splits
-    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    run_id = run_id or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     run_dir = ROOT / "var/local-runs" / run_id
     run_dir.mkdir(parents=True)
     status_path = run_dir / "setup-status.json"

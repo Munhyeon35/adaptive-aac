@@ -338,7 +338,15 @@ class LocalModelProvider:
         """MLX supports both manifest formats. Legacy Transformers adapters still generate."""
         return self.backend == "mlx" or self.recommend_prompt == 2
 
-    def recommend(self, selected, history, candidates, context, limit):
+    def recommend(self, selected, history, candidates, context, limit, *, personal=None):
+        prior = {}
+        if personal is not None and selected:
+            from .context_rank import evidence
+            prior = evidence(selected, candidates, context, personal)
+            # Both ranking workers score at most 16 full IDs. Shortlist before first-token pruning so
+            # IDs with a common Mulberry prefix can compete on their complete scores.
+            if any(prior.values()):
+                candidates = sorted(candidates, key=prior.get, reverse=True)[:16]
         messages = local_messages(selected, history, candidates, context, limit, self.recommend_prompt)
         if self.ranks_candidates:
             # The likeliest first answer IDs, in order: a full screen even when greedy decoding would
@@ -347,6 +355,11 @@ class LocalModelProvider:
             ids = [prompt_id(i) for i in candidates] if self.recommend_prompt == 2 else candidates
             scores = self._rank(messages, ids, RANK_ANSWER_PREFIX, '"')
             scored = sorted((k for k, s in enumerate(scores) if s is not None), key=lambda k: -scores[k])
+            if prior:
+                # Model rank contributes up to two points. Bounding its influence keeps
+                # a high-probability but unrelated ID from dominating every board.
+                bonus = {k: 2 * (1 - rank / len(scored)) for rank, k in enumerate(scored)}
+                scored.sort(key=lambda k: -(prior[candidates[k]] + bonus[k]))
             ranked = [candidates[k] for k in scored][:limit]
             if not ranked:
                 raise ValueError("Local model scored no candidates")

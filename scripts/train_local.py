@@ -24,7 +24,7 @@ def trained_prompt_version(run_dir):
     return manifest.get("recommend_prompt", 1)
 
 
-def measure(model, tokenizer, rows, generate, sampler):
+def measure(model, tokenizer, rows, generate, sampler, *, rank=None):
     """Next-symbol rows only; sentence rows are scored by `measure_sentences`."""
     rows = [row for row in rows if row.get("task", "recommend") == "recommend"]
     hits, valid, results = 0, 0, []
@@ -34,7 +34,14 @@ def measure(model, tokenizer, rows, generate, sampler):
         payload = json.loads(row["messages"][1]["content"])
         targets = [from_prompt_id(i) for i in json.loads(row["messages"][-1]["content"])["ids"]]
         started = time.monotonic()
-        output = generate(model, tokenizer, prompt=prompt, sampler=sampler, max_tokens=96, verbose=False)
+        if rank is not None:
+            from aac.local_model import RANK_ANSWER_PREFIX
+            pool = list(payload["allowed"])
+            scores = rank(model, tokenizer, prompt + RANK_ANSWER_PREFIX, pool, terminator='"')
+            best = sorted((i for i, value in enumerate(scores) if value is not None), key=lambda i: -scores[i])
+            output = json.dumps({"ids": [pool[i] for i in best[:payload.get("limit", 6)]]})
+        else:
+            output = generate(model, tokenizer, prompt=prompt, sampler=sampler, max_tokens=96, verbose=False)
         elapsed = round(time.monotonic() - started, 3)
         try:
             ids = parse_ids(output, payload["allowed"])
@@ -111,6 +118,7 @@ def main():
         from huggingface_hub import HfApi, snapshot_download
         import mlx.core as mx
         from mlx_lm import load, generate
+        from aac.mlx_ranking import rank_continuations
         from mlx_lm.sample_utils import make_sampler
         status(stage="download")
         print(f"Downloading {MODEL_REPO}…", flush=True)
@@ -132,7 +140,7 @@ def main():
         if max_tokens > 2048:
             raise ValueError(f"A training example has {max_tokens} tokens; refusing silent truncation (limit 2048)")
         sampler = make_sampler(temp=0)
-        before = measure(model, tokenizer, rows, generate, sampler)
+        before = measure(model, tokenizer, rows, generate, sampler, rank=rank_continuations)
         (run_dir / "before.json").write_text(json.dumps(before, ensure_ascii=False, indent=2) + "\n")
         del model, tokenizer
         gc.collect()
@@ -153,7 +161,7 @@ def main():
             raise RuntimeError("Training exited without adapter weights")
         status(training_completed=True, stage="evaluate_adapter", adapter_path=str(adapter))
         model, tokenizer = load(str(model_path), adapter_path=str(adapter), tokenizer_config={"trust_remote_code": False})
-        after = measure(model, tokenizer, rows, generate, sampler)
+        after = measure(model, tokenizer, rows, generate, sampler, rank=rank_continuations)
         (run_dir / "after.json").write_text(json.dumps(after, ensure_ascii=False, indent=2) + "\n")
         if after["valid_output_rate"] == 0:
             raise RuntimeError("Training completed but all validation generations were invalid; adapter not activated. Inspect training.log and after.json.")
@@ -161,6 +169,7 @@ def main():
                   "adapter_path": str(adapter), "mlx_lm_version": importlib.metadata.version("mlx-lm"),
                   "trained_at": datetime.now(timezone.utc).isoformat(), "run_dir": str(run_dir),
                   "recommend_prompt": trained_prompt_version(run_dir)}
+        (run_dir / "model.json").write_text(json.dumps(active, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         if not args.no_activate:
             temporary = ROOT / "var/active-model.json.tmp"
             temporary.write_text(json.dumps(active, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
