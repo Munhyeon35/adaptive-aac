@@ -130,7 +130,7 @@ def rank_symbols(selected, history=(), category=None, context="any", usage=None)
 
 
 def model_candidates(selected, history=(), category=None, context="any", excluded=(),
-                     limit=MODEL_CANDIDATE_LIMIT, required=(), scores=None, usage=None, soft_category=False):
+                     limit=MODEL_CANDIDATE_LIMIT, required=(), scores=None, usage=None, soft_category=False, learned=()):
     """Bounded allowed list shared by serving and training prompts.
 
     Seats are filled in priority order, and shown to the model in that order:
@@ -160,7 +160,10 @@ def model_candidates(selected, history=(), category=None, context="any", exclude
                       key=lambda i: -related.get(i, 0)) if soft else [])
     linked = sorted((i for i in ordered if i not in personal and i not in members
                      and i.startswith("mulberry:") and i in related), key=lambda i: -related[i])
-    pool = _distinct_labels(first + core + members + linked)[:limit]
+    # Intersect learned cross-tab continuations with the same access and exclusion filters.
+    available = set(ordered)
+    suggested = [i for i in learned if i in available]
+    pool = _distinct_labels(first + core + suggested + members + linked)[:limit]
     pool += [i for i in required if i in BY_ID and i not in pool and i not in selected]
     return pool
 
@@ -194,12 +197,19 @@ def recommend(selected, history=(), category=None, context="any", excluded=(), l
     # also lead with core words outside it (see `model_candidates`).
     candidates = [i for i in _order(scores, category) if i not in excluded]
     source, reason = "local", None
+    contextual = getattr(provider, "ranks_candidates", False) and bool(selected)
+    learned = ()
+    if contextual:
+        from .context_rank import continuations
+        learned = continuations(selected, context)
     allowed = (model_candidates(selected, history, category, context, excluded, scores=scores, usage=usage,
-                                soft_category=soft_category)
+                                soft_category=soft_category, learned=learned)
                if provider else [])
     if allowed:
         try:
-            proposed = validate_proposal(provider.recommend(selected, history, allowed, context, limit), allowed, limit)
+            options = {"personal": scores} if contextual else {}
+            proposal = provider.recommend(selected, history, allowed, context, limit, **options)
+            proposed = validate_proposal(proposal, allowed, limit)
             # A soft category fills the seats after the model's picks in the model pool's order
             # (personal, then core words), so a one-word answer is not followed by more family tiles.
             rest = allowed if soft_category and category and selected else []

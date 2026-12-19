@@ -5,7 +5,7 @@
 
 The archive holds only the LoRA adapter (~35 MB), a portable manifest and the training data
 manifest; the base model is downloaded at the pinned revision during installation. Installation
-verifies checksums, loads the adapter in the serving worker and checks one recommendation (and
+verifies checksums, loads the adapter in the serving worker and checks initial recommendations and refreshes (and
 one sentence when the adapter writes sentences) before it replaces the active model. Archives are
 not committed: weights stay in ignored var/ (share them through a release or a shared drive).
 """
@@ -94,23 +94,9 @@ def read_archive(path):
 
 
 def validate_installed(config, timeout=300):
-    """One recommendation (and one sentence) through the serving worker; raises on any failure."""
-    from aac.local_model import LocalModelProvider, recommend_prompt_version, sentence_enabled
-    from aac.prediction import model_candidates
-    from aac.sentences import generate_sentence
-    provider = LocalModelProvider(config["model_path"], config["adapter_path"], backend="transformers",
-                                  device=config.get("device", "auto"), sentence=sentence_enabled(config),
-                                  recommend_prompt=recommend_prompt_version(config), load_timeout=timeout)
-    try:
-        allowed = model_candidates(["eat"])
-        ids = provider.recommend(["eat"], [], allowed, "meal", 6)
-        if not ids or any(i not in allowed for i in ids):
-            raise RuntimeError("The installed adapter returned no valid recommendation")
-        if provider.supports_sentence and generate_sentence(["want", "water"], provider)["source"] != "local_llm":
-            raise RuntimeError("The installed adapter wrote no valid sentence")
-        return ids
-    finally:
-        provider.close()
+    """Run the same serving checks before activation and on subsequent launches."""
+    from scripts.verify_team import verify
+    return verify(config, timeout)
 
 
 def install_adapter(path, device="auto"):
