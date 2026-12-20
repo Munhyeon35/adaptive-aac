@@ -41,6 +41,48 @@ class PredictionTests(unittest.TestCase):
                 self.assertEqual(shown, [i for i in board if i not in selected][:len(shown)])
         self.assertEqual(set(score_symbols(["eat"]).values()), {0.0})
 
+    def test_sparse_boards_keep_priority_and_ask_model_for_every_new_card(self):
+        class Ranking:
+            source = "local_llm"
+
+            def recommend(self, selected, history, candidates, context, limit):
+                calls.append(list(candidates))
+                return candidates[::-1][:limit]
+
+        for category in CATEGORY_IDS:
+            excluded = set()
+            for page in range(16):
+                calls = []
+                priority = model_candidates([], category=category, excluded=excluded)
+                result = recommend([], category=category, excluded=excluded, provider=Ranking())
+                ids = [card["id"] for card in result["symbols"]]
+                with self.subTest(category=category, page=page):
+                    self.assertEqual(result["source"], "local_llm")
+                    self.assertTrue(0 < len(ids) <= 6)
+                    self.assertEqual(len(ids), len({BY_ID[i]["label"] for i in ids}))
+                    self.assertTrue(all(len(pool) <= 80 for pool in calls))
+                    self.assertTrue(all(category in BY_ID[i]["categories"] and i not in excluded
+                                        for pool in calls for i in pool))
+                    expected = []
+                    for pool in calls:
+                        expected.extend(pool[::-1][:6 - len(expected)])
+                    self.assertEqual(ids, expected)
+                    if priority:
+                        self.assertEqual(calls[0], priority)
+                    if len(priority) >= 6:
+                        self.assertEqual(len(calls), 1)
+                excluded.update(ids)
+                if not result["remaining"]:
+                    break
+
+    def test_last_page_only_returns_unseen_symbols(self):
+        remaining = ["mulberry:acorn", "mulberry:above"]
+        result = recommend([], category="other", excluded=set(BY_ID) - set(remaining),
+                           provider=FakeProvider(remaining))
+        self.assertEqual(result["source"], "llm")
+        self.assertEqual([s["id"] for s in result["symbols"]], remaining)
+        self.assertEqual(result["remaining"], 0)
+
     def test_refresh_excludes_previous_choices_without_changing_context(self):
         selected = ["eat"]
         first = [s["id"] for s in recommend(selected)["symbols"]]
