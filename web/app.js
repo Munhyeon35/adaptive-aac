@@ -1781,6 +1781,7 @@ async function generate() {
       "/api/sentence",
       {
         selected: [...state.selected],
+        context: state.context,
       }
     );
 
@@ -1791,6 +1792,13 @@ async function generate() {
     $("sentence").value =
       result.sentence;
 
+    const source = {
+      local_llm: "내 기기 AI가 만든 문장이에요.",
+      llm: "클라우드 AI가 만든 문장이에요.",
+      fallback: "AI 문장을 확인할 수 없어 그림 이름을 표시했어요.",
+      local: "문장 AI가 설정되지 않아 그림 이름을 표시했어요.",
+    }[result.source];
+    $("sentence-source").textContent = source || "직접 고칠 수도 있어요.";
     $("sentence-panel").hidden = false;
 
     $("sentence").focus();
@@ -2728,6 +2736,7 @@ async function start() {
         stored("aac.large") === "true"
       );
 
+    state.context = $("context").value;
     bind();
 
     renderPersonalVisibility();

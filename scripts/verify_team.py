@@ -13,6 +13,7 @@ def verify(config, timeout=300):
     provider = LocalModelProvider(config["model_path"], config["adapter_path"],
                                   backend=config["backend"], quantization=config.get("quantization", "none"),
                                   device=config.get("device", "auto"), load_timeout=timeout,
+                                  sentence_adapter_path=config.get("sentence_adapter_path"),
                                   sentence=sentence_enabled(config), recommend_prompt=recommend_prompt_version(config))
     first_board = None
     try:

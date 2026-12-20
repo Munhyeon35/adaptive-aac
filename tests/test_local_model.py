@@ -77,6 +77,29 @@ class LocalModelTests(unittest.TestCase):
                 self.assertEqual(generate_sentence(["eat", "bread"], provider)["source"], "fallback")
         self.assertEqual(parse_sentence('```json\n{"sentence":"네."}\n```'), "네.")
 
+    def test_separate_writer_retries_dropped_modifier_with_unchanged_context(self):
+        (self.path / "adapters.safetensors").touch()
+        provider = LocalMLXProvider(self.path, sentence=True, sentence_adapter_path=self.path)
+        self.addCleanup(provider.close)
+        selected = ["drink", "water", "more"]
+        with patch.object(provider._writer, "_generate", side_effect=[
+                '{"sentence":"물을 마시고 싶어요."}', '{"sentence":"물을 더 마시고 싶어요."}']) as run:
+            result = generate_sentence(selected, provider, "meal")
+        self.assertEqual(result["source"], "local_llm")
+        self.assertEqual(result["sentence"], "물을 더 마시고 싶어요.")
+        self.assertEqual(run.call_args_list[0].args[0], sentence_messages(selected, "meal"))
+        self.assertEqual(run.call_args_list[1].args[0], sentence_messages(["water", "more", "drink"], "meal"))
+        self.assertEqual(selected, ["drink", "water", "more"])
+        with patch.object(provider._writer, "_generate", return_value='{"sentence":"물을 마시고 싶어요."}') as run:
+            self.assertEqual(generate_sentence(selected, provider)["source"], "fallback")
+            self.assertEqual(run.call_count, 2)
+
+    def test_request_direction_and_unsupported_details(self):
+        for symbols, draft in [(["help"], "도와주고 싶어요."), (["stop"], "그만 먹을래요."),
+                               (["drink", "water"], "물 물 마시고 싶어요.")]:
+            with self.assertRaises(ValueError):
+                validate_sentence(draft, symbols)
+
     def test_manifest_tasks_enable_local_sentences(self):
         with patch.dict("os.environ", {"AAC_LOCAL_SENTENCE": ""}):
             self.assertFalse(sentence_enabled({}))  # Existing manifests are prediction-only.
