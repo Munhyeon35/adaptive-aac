@@ -1620,6 +1620,12 @@ async function updateBoard() {
       return;
     }
 
+    if (result.source === "fallback") {
+      state.recommendations = [];
+      $("symbols").replaceChildren();
+      throw new Error("AI 추천을 받지 못했어요. 다시 시도해 주세요.");
+    }
+
     state.recommendations =
       result.symbols.map(
         (symbol) => symbol.id

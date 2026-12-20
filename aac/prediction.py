@@ -205,11 +205,20 @@ def recommend(selected, history=(), category=None, context="any", excluded=(), l
     allowed = (model_candidates(selected, history, category, context, excluded, scores=scores, usage=usage,
                                 soft_category=soft_category, learned=learned)
                if provider else [])
-    if allowed:
+    # Only widen a sparse model pool. Keep every original candidate and its
+    # ranking, even when the rest of the category has hundreds of symbols.
+    reserve = []
+    if provider and len(allowed) < limit:
+        reserve = _distinct_labels(allowed + candidates)[len(allowed):][:MODEL_CANDIDATE_LIMIT]
+    if allowed or reserve:
         try:
             options = {"personal": scores} if contextual else {}
-            proposal = provider.recommend(selected, history, allowed, context, limit, **options)
-            proposed = validate_proposal(proposal, allowed, limit)
+            proposed = []
+            for pool in (allowed, reserve):
+                if pool and len(proposed) < limit:
+                    slots = limit - len(proposed)
+                    proposal = provider.recommend(selected, history, pool, context, slots, **options)
+                    proposed.extend(validate_proposal(proposal, pool, slots))
             # A soft category fills the seats after the model's picks in the model pool's order
             # (personal, then core words), so a one-word answer is not followed by more family tiles.
             rest = allowed if soft_category and category and selected else []
