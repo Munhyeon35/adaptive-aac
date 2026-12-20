@@ -89,11 +89,19 @@ class TeamTests(unittest.TestCase):
         var.mkdir()
         active = var / "active-model.json"
         active.write_text("original")
+
+        def stage(flags, run_id):
+            candidate = var / "local-runs" / run_id / "model.json"
+            candidate.parent.mkdir(parents=True)
+            candidate.write_text("{}")
+            return 0
+
         args = SimpleNamespace(adapter=None, rebuild=False)
         with patch.object(setup_team, "ROOT", self.root), patch.object(setup_team, "recipe", return_value={}), \
-                patch.object(setup_team.setup_local, "main", return_value=0), \
+                patch.object(setup_team.setup_local, "main", side_effect=stage), \
+                patch.object(setup_team.subprocess, "run", return_value=Mock(returncode=0)), \
                 patch.object(setup_team, "verify", side_effect=RuntimeError("worker failed")):
-            with self.assertRaises(RuntimeError):
+            with self.assertRaisesRegex(RuntimeError, "worker failed"):
                 setup_team.setup(args)
         self.assertEqual(active.read_text(), "original")
         self.assertFalse((var / "team-setup.json").exists())

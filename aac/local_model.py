@@ -158,7 +158,7 @@ class LocalModelProvider:
     source = "local_llm"
 
     def __init__(self, model_path, adapter_path=None, timeout=None, backend="mlx", device="auto", quantization="none",
-                 load_timeout=None, sentence=False, recommend_prompt=1):
+                 load_timeout=None, sentence=False, recommend_prompt=1, sentence_adapter_path=None):
         # Only a model trained on the sentence task writes sentences; a prediction-only adapter
         # leaves them to the verbatim label fallback (see `sentence_enabled`).
         self.supports_sentence = bool(sentence)
@@ -188,6 +188,12 @@ class LocalModelProvider:
         self._retry_at = 0
         self._cache = OrderedDict()
         self._cache_lock = threading.Lock()
+        self._writer = None
+        if sentence and sentence_adapter_path:
+            # Keep the ranking adapter and its cache independent of free-text generation.
+            self._writer = LocalModelProvider(model_path, sentence_adapter_path, backend=backend,
+                                              device=device, quantization=quantization, sentence=True,
+                                              timeout=timeout, load_timeout=load_timeout)
         atexit.register(self.close)
 
     def _open_log(self):
@@ -242,6 +248,9 @@ class LocalModelProvider:
 
         Requests arriving meanwhile find the lock busy and use the deterministic board.
         """
+        if self._writer:
+            self._writer.preload()
+
         def load():
             if not self._lock.acquire(timeout=1):
                 return
@@ -267,6 +276,8 @@ class LocalModelProvider:
             return
 
     def close(self):
+        if self._writer:
+            self._writer.close()
         process, self._process = self._process, None
         if process:
             if process.poll() is None:
@@ -367,6 +378,20 @@ class LocalModelProvider:
         return parse_ids(self._generate(messages, output_token_budget(limit)), candidates, limit)
 
     def sentence(self, selected, options, context="any"):
+        if self._writer:
+            from .sentences import validate_sentence
+            try:
+                draft = self._writer.sentence(selected, options, context)
+                return validate_sentence(draft, selected)
+            except ValueError:
+                # One retry in Korean object-first order for a single leading intent.
+                # Keep all objects and modifiers in their original relative order.
+                verbs = {"drink", "eat", "want", "go", "play"}
+                if (len(selected) < 2 or selected[0] not in verbs
+                        or any(i in verbs for i in selected[1:])):
+                    raise
+                reordered = [*selected[1:], selected[0]]
+                return self._writer.sentence(reordered, options, context)
         # `options` (the verbatim label draft) are not shown to the model; the caller validates the
         # returned text against `selected` and falls back to options[0].
         return parse_sentence(self._generate(sentence_messages(selected, context), SENTENCE_TOKEN_BUDGET,
@@ -405,6 +430,7 @@ def configured_local_provider():
         config = json.loads(manifest.read_text(encoding="utf-8"))
         return LocalModelProvider(config["model_path"], config.get("adapter_path"), backend=active_backend(),
                                   sentence=sentence_enabled(config),
+                                  sentence_adapter_path=config.get("sentence_adapter_path"),
                                   recommend_prompt=recommend_prompt_version(config),
                                   device=os.environ.get("AAC_LOCAL_DEVICE", "auto"),
                                   quantization=config.get("quantization", "none"))
@@ -419,4 +445,6 @@ def configured_local_provider():
     run_config = (json.loads(run_manifest.read_text(encoding="utf-8"))
                   if run_manifest and run_manifest.is_file() else {})
     return LocalModelProvider(path, adapter, backend=active_backend(), device=os.environ.get("AAC_LOCAL_DEVICE", "auto"),
-                              sentence=sentence_enabled({}), recommend_prompt=recommend_prompt_version(run_config))
+                              sentence=sentence_enabled(run_config),
+                              sentence_adapter_path=run_config.get("sentence_adapter_path"),
+                              recommend_prompt=recommend_prompt_version(run_config))

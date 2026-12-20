@@ -58,6 +58,8 @@ def recipe(backend, archive):
         files += ["data/recommend.synthetic.json", "data/sentences.synthetic.json", "aac/mulberry_symbols.csv",
                   "scripts/local_dataset.py", "scripts/synthetic_data.py", "aac/local_model.py",
                   "scripts/train_local.py" if backend == "mlx" else "scripts/train_transformers.py", "setup_local.py"]
+        if backend == "mlx":
+            files += ["scripts/train_mlx_sentences.py", "aac/sentences.py"]
     return {"backend": backend, "adapter": digest(archive) if archive else None,
             "inputs": {name: digest(ROOT / name) for name in files}}
 
@@ -92,6 +94,11 @@ def setup(args):
         if setup_local.main(["--backend", backend, "--no-activate"], run_id=stamp):
             raise RuntimeError("Local training failed.")
         candidate = ROOT / "var/local-runs" / stamp / "model.json"
+        if not candidate.is_file():
+            raise RuntimeError("Training did not produce a model manifest.")
+        if backend == "mlx":
+            print("Training and validating the local sentence adapter.", flush=True)
+            subprocess.run([str(python), "-m", "scripts.train_mlx_sentences", str(candidate)], cwd=ROOT, check=True)
         verify(python, candidate)
         if active.exists():
             shutil.copyfile(active, active.with_name(f"active-model.{stamp}.backup.json"))

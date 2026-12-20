@@ -104,6 +104,16 @@ def validate_sentence(text, selected):
     allowed = SENTENCE_EXTRA_CHARS | {c for i in selected for c in BY_ID[i]["label"]}
     if any(not ("가" <= c <= "힣" or c.isdigit() or c in allowed) for c in text):
         raise ValueError("Sentence uses unexpected characters")
+    if "help" in selected and re.search(r"도와\s*(?:주고 싶|드리|드릴|줄게|줬)", text):
+        raise ValueError("Sentence reverses a help request")
+    if re.search(r"(?:^| )(\S+) \1(?: |$)", text):
+        raise ValueError("Sentence repeats a word")
+    if len(selected) == 1 and selected[0] in {"want", "help", "stop", "not"}:
+        allowed = {"want": {"주세요", "원해요"}, "help": {"도와주세요", "도와줘요", "도움이 필요해요"},
+                   "stop": {"그만", "그만해요", "그만해 주세요", "그만하세요", "그만할래요"},
+                   "not": {"싫어요", "안 할래요", "하고 싶지 않아요", "원하지 않아요"}}
+        if text.rstrip(SENTENCE_PUNCTUATION) not in allowed[selected[0]] | {BY_ID[selected[0]]["label"]}:
+            raise ValueError("Unselected detail in a standalone request")
     if not all(_grounded(i, text) or _implied(i, selected, text) for i in selected):
         raise ValueError("Sentence drops a selected symbol")
     label_words = {w for i in selected for w in BY_ID[i]["label"].split()}
